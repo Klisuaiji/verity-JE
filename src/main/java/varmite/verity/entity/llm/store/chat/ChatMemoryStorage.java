@@ -6,6 +6,7 @@
 package varmite.verity.entity.llm.store.chat;
 
 import com.google.gson.Gson;
+import varmite.verity.Verity;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -45,7 +46,7 @@ public class ChatMemoryStorage {
             });
             Files.write(file.toPath(), this.gson.toJson(root).getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
-            e.printStackTrace();
+            Verity.LOGGER.error("Unhandled exception", e);
         }
     }
 
@@ -62,7 +63,7 @@ public class ChatMemoryStorage {
                 this.memoryStore.put(obj.get("id").getAsString(), obj.get("messages_json").getAsString());
             });
         } catch (IOException e) {
-            e.printStackTrace();
+            Verity.LOGGER.error("Unhandled exception", e);
         }
     }
 

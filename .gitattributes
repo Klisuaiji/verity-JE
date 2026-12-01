@@ -1,0 +1,13 @@
+# Normalize line endings so the repository builds the same on every platform.
+* text=auto eol=lf
+
+*.jar binary
+*.png binary
+*.ogg binary
+*.zip binary
+*.nbt binary
+
+# Gradle wrapper must stay executable
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+*.sh text eol=lf

@@ -1,43 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.network.syncher.EntityDataAccessor
- *  net.minecraft.network.syncher.EntityDataSerializer
- *  net.minecraft.network.syncher.EntityDataSerializers
- *  net.minecraft.network.syncher.SynchedEntityData
- *  net.minecraft.server.MinecraftServer
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.world.damagesource.DamageSource
- *  net.minecraft.world.damagesource.DamageTypes
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.EntityType
- *  net.minecraft.world.entity.EquipmentSlot
- *  net.minecraft.world.entity.HumanoidArm
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.entity.ai.attributes.AttributeSupplier$Builder
- *  net.minecraft.world.entity.ai.attributes.Attributes
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.Level
- *  org.jetbrains.annotations.NotNull
- *  org.slf4j.Logger
- *  org.slf4j.LoggerFactory
- *  software.bernie.geckolib.animatable.GeoEntity
- *  software.bernie.geckolib.animatable.GeoAnimatable
- *  software.bernie.geckolib.animatable.instance.AnimatableInstanceCache
- *  software.bernie.geckolib.animation.AnimatableManager$ControllerRegistrar
- *  software.bernie.geckolib.animation.AnimationController
- *  software.bernie.geckolib.animation.RawAnimation
- *  software.bernie.geckolib.animation.PlayState
- *  software.bernie.geckolib.util.GeckoLibUtil
- *  varmite.verity.entity.veritybox.BoxEntity
- *  varmite.verity.environment.sounds.ModSounds
- *  varmite.verity.triggers.ModTriggers
- */
 package varmite.verity.entity.veritybox;
 
 import java.util.Collections;
@@ -80,16 +40,10 @@ extends LivingEntity
 implements GeoEntity {
     private static final Logger log = LoggerFactory.getLogger(BoxEntity.class);
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache((GeoAnimatable)this);
-    private int delayTicks = -1;
-    private int soundEffectTimer = 0;
-    private int randInt = 0;
-    private Player p;
-    private SoundEvent sEvent;
-    private BlockPos bPos;
-    private SoundSource sSource;
-    private float v;
-    private float pPitch;
-    private boolean isOpened = false;
+    /** Seconds counter for the periodic "whisper" sound while the box is closed. */
+    private int soundEffectTimer;
+    private int randInt;
+    private boolean isOpened;
     public static final EntityDataAccessor<Boolean> HAS_CLICKED = SynchedEntityData.defineId(BoxEntity.class, (EntityDataSerializer)EntityDataSerializers.BOOLEAN);
 
     public BoxEntity(EntityType<? extends LivingEntity> entityType, Level level) {
@@ -140,15 +94,6 @@ implements GeoEntity {
 
     public static AttributeSupplier.Builder createAttributes() {
         return LivingEntity.createLivingAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.0);
-    }
-
-    public void playDelayedSound(Player player, SoundEvent soundEvent, BlockPos blockPos, SoundSource source, float volume, float pitch) {
-        this.sEvent = soundEvent;
-        this.sSource = source;
-        this.bPos = blockPos;
-        this.v = volume;
-        this.pPitch = pitch;
-        this.delayTicks = -1;
     }
 
     public void triggerOpen(ServerPlayer player) {

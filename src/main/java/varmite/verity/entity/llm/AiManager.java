@@ -5,6 +5,7 @@
 package varmite.verity.entity.llm;
 
 import java.util.concurrent.CompletableFuture;
+import varmite.verity.Verity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -32,10 +33,10 @@ public class AiManager {
                 })
                 .whenComplete((answer, throwable) -> {
                     if (throwable != null) {
-                        System.err.println("Error in AiAPI.ask: " + throwable.getMessage());
-                        throwable.printStackTrace();
+                        Verity.LOGGER.warn("Error in AiAPI.ask: " + throwable.getMessage());
+                        Verity.LOGGER.error("Unhandled exception", throwable);
                     } else {
-                        System.out.println("AiAPI response: " + answer);
+                        Verity.LOGGER.info("AiAPI response: " + answer);
                     }
                 })
                 .thenAccept(answer -> {

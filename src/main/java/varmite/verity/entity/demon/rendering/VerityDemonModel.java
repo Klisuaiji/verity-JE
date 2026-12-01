@@ -1,17 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.resources.ResourceLocation
- *  software.bernie.geckolib.constant.DataTickets
- *  software.bernie.geckolib.animatable.GeoAnimatable
- *  software.bernie.geckolib.cache.object.GeoBone
- *  software.bernie.geckolib.animation.AnimationState
- *  software.bernie.geckolib.model.GeoModel
- *  software.bernie.geckolib.model.data.EntityModelData
- *  varmite.verity.entity.demon.rendering.VerityDemonModel
- *  varmite.verity.entity.demon.VerityDemonEntity
- */
 package varmite.verity.entity.demon.rendering;
 
 import net.minecraft.resources.ResourceLocation;

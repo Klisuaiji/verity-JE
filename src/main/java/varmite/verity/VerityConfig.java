@@ -1,49 +1,58 @@
 package varmite.verity;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
-import varmite.verity.types.STTProvider;
-import varmite.verity.types.TTSProvider;
-import varmite.verity.types.AiProvider;
 import varmite.verity.types.AiModelPreset;
-import varmite.verity.types.TTSLanguage;
+import varmite.verity.types.AiProvider;
 import varmite.verity.types.KokoroVoice;
+import varmite.verity.types.STTProvider;
+import varmite.verity.types.TTSLanguage;
+import varmite.verity.types.TTSProvider;
 
 /**
- * Verity 6.1 configuration.
+ * Verity configuration ({@code config/verity-common.toml}).
  *
- * <p>6.1 replaced the 5.7.x "one boolean per backend" layout (useOllama / useKokoro /
- * useLocalTts / useLocalStt / useNativeTts ...) with explicit provider enums plus a free
- * endpoint + model string for each subsystem:
+ * <p>The layout follows the 6.x design: one explicit provider enum per subsystem plus a
+ * free-form endpoint/model instead of the old "one boolean per backend" switches.
  *
- * <ul>
- *   <li>{@link #AI_PROVIDER} + {@link #AI_ENDPOINT} + {@link #AI_MODEL} + {@link #API_KEY}</li>
- *   <li>{@link #TTS_PROVIDER} + {@link #TTS_ENDPOINT} (+ Kokoro voice/model)</li>
- *   <li>{@link #STT_PROVIDER} + {@link #STT_ENDPOINT} + {@link #STT_MODEL} (+ {@link #GROQ_KEY})</li>
- * </ul>
- *
- * <p>Ported to NeoForge's {@code ModConfigSpec}. Two keys that only exist in this port
- * ({@code clearPeacefulMobs}, {@code showKarma}) are retained so the 1.21.1 specific
- * behaviour keeps working.
+ * <p><strong>Why COMMON and not CLIENT:</strong> several options are read by the server
+ * while ticking (day count, karma switches, kill switches, AI provider settings). A
+ * CLIENT spec is only loaded in a client JVM, so on a dedicated server every
+ * {@code .get()} would throw {@code IllegalStateException}. Registering one COMMON spec
+ * also avoids the NeoForge pitfall of registering the same spec twice (both copies would
+ * fight over the single "loaded" slot).
  */
-public class VerityConfig {
+public final class VerityConfig {
     public static final ModConfigSpec SPEC;
 
     // ── General ───────────────────────────────────────────────────────────────
+    /** In-game days before Verity turns hostile. */
     public static final ModConfigSpec.ConfigValue<Integer> DAY_COUNT;
+    /** Allows the demon form to disconnect (kick) the player it kills. */
     public static final ModConfigSpec.BooleanValue CAN_CRASH;
+    /** Show the intro video once per client. */
     public static final ModConfigSpec.BooleanValue PLAY_VIDEO;
+    /** Require the player to say the configured name before Verity answers in chat. */
     public static final ModConfigSpec.BooleanValue REQUIRE_VERITY;
+    /** Force the "true darkness" lightmap so light sources actually matter. */
     public static final ModConfigSpec.BooleanValue TRUE_DARKNESS;
-    public static final ModConfigSpec.BooleanValue KILL_WILDLIFE;
+    /** Master switch for the kill switches below. */
     public static final ModConfigSpec.BooleanValue KILL_ENTITIES;
+    /** Verity randomly erases passive animals. */
+    public static final ModConfigSpec.BooleanValue KILL_WILDLIFE;
+    /** Verity erases villagers while hostile. */
     public static final ModConfigSpec.BooleanValue KILL_VILLAGERS;
+    /** Clear passive mobs around the player when Verity turns hostile. */
     public static final ModConfigSpec.BooleanValue CLEAR_PEACEFUL_MOBS;
+    /** Draw the karma bar next to the hotbar. */
     public static final ModConfigSpec.BooleanValue SHOW_VERITYS_KARMA;
+    /** Hide Verity's chat lines and HUD (the mod becomes fully diegetic). */
     public static final ModConfigSpec.BooleanValue IMMERSIVE_MODE;
+    /** Verbose AI logging. */
     public static final ModConfigSpec.BooleanValue DEV_MODE;
 
     // ── AI ────────────────────────────────────────────────────────────────────
     public static final ModConfigSpec.ConfigValue<String> API_KEY;
+    /** Overrides the provider default URL when non-empty. */
     public static final ModConfigSpec.ConfigValue<String> AI_ENDPOINT;
     public static final ModConfigSpec.ConfigValue<String> AI_MODEL;
     public static final ModConfigSpec.EnumValue<AiProvider> AI_PROVIDER;
@@ -69,6 +78,7 @@ public class VerityConfig {
     public static final ModConfigSpec.ConfigValue<String> STT_MODEL;
 
     // ── Custom ────────────────────────────────────────────────────────────────
+    /** Hue applied to Verity's texture (0 = untouched, 1..360 select a hue). */
     public static final ModConfigSpec.ConfigValue<Integer> COLOR;
     public static final ModConfigSpec.ConfigValue<String> VERITY_CUSTOM_NAME;
     public static final ModConfigSpec.ConfigValue<String> PERSONALITY;
@@ -77,58 +87,80 @@ public class VerityConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
         builder.push("GeneralSettings");
-        DAY_COUNT = builder.comment("In-game days before Verity turns hostile.").define("dayCount", 5);
-        CAN_CRASH = builder.comment("Allow Verity to kick you from the server.").define("canCrash", true);
-        PLAY_VIDEO = builder.comment("Play the start up video.").define("playVideo", true);
-        REQUIRE_VERITY = builder.comment("Require 'Verity' in every sentence to speak to him.").define("requireVerity", false);
-        TRUE_DARKNESS = builder.comment("The extreme darkness toggle").define("trueDarkness", true);
-        KILL_WILDLIFE = builder.comment("Toggles if Verity should randomly kill wildlife.").define("killWildlife", true);
-        KILL_ENTITIES = builder.comment("Toggles if Verity can kill entities.").define("killEntities", true);
-        KILL_VILLAGERS = builder.comment("Toggles if Verity should kill villagers.").define("killVillagers", true);
-        CLEAR_PEACEFUL_MOBS = builder.comment("Toggles if Verity should clear peaceful mobs when turning hostile.").define("clearPeacefulMobs", false);
-        SHOW_VERITYS_KARMA = builder.comment("Toggles the Karma bar above your hotbar.").define("showKarma", true);
-        IMMERSIVE_MODE = builder.comment("Hide all Verity UI (and chat if the server host has this on).").define("immersiveMode", false);
+        DAY_COUNT = builder.comment("In-game days before Verity turns hostile.")
+                .defineInRange("dayCount", 5, 1, 1000);
+        CAN_CRASH = builder.comment("Allow Verity to disconnect you from the server when the demon kills you.")
+                .define("canCrash", true);
+        PLAY_VIDEO = builder.comment("Play the intro video once.").define("playVideo", true);
+        REQUIRE_VERITY = builder.comment("Require the configured name in every chat sentence to talk to Verity.")
+                .define("requireVerity", false);
+        TRUE_DARKNESS = builder.comment("Extreme darkness: light sources are the only light.")
+                .define("trueDarkness", true);
+        KILL_ENTITIES = builder.comment("Master switch for Verity killing entities.")
+                .define("killEntities", true);
+        KILL_WILDLIFE = builder.comment("Verity randomly erases passive animals.").define("killWildlife", true);
+        KILL_VILLAGERS = builder.comment("Verity erases villagers while in the demon form.")
+                .define("killVillagers", true);
+        CLEAR_PEACEFUL_MOBS = builder.comment("Clear passive mobs around the player when Verity turns hostile.")
+                .define("clearPeacefulMobs", false);
+        SHOW_VERITYS_KARMA = builder.comment("Show the karma bar next to the hotbar.").define("showKarma", true);
+        IMMERSIVE_MODE = builder.comment("Hide all Verity UI and chat lines.").define("immersiveMode", false);
+        builder.pop();
 
         builder.push("AISettings");
-        API_KEY = builder.comment("API Key for providers that requires one.").define("apiKey", "");
-        AI_ENDPOINT = builder.comment("URL to use for the AI. Leave empty to use the provider default.").define("aiEndpoint", "");
-        AI_MODEL = builder.comment("AI Model to use.").define("aiModel", "");
-        AI_PROVIDER = builder.comment("The provider used to power the AI.").defineEnum("aiProvider", AiProvider.OPENAI);
-        AI_MODEL_PRESET = builder.comment("AI model preset to use.").defineEnum("aiModelPreset", AiModelPreset.SMART);
-        USE_CUSTOM_AI_MODEL = builder.comment("Use a custom AI model ID instead of the Smart or Fast preset.").define("useCustomAiModel", false);
-        AI_THINK = builder.comment("Thinking for AI").define("aiThink", true);
+        API_KEY = builder.comment("API key for providers that need one.").define("apiKey", "");
+        AI_ENDPOINT = builder.comment("URL to use for the AI. Leave empty for the provider default.")
+                .define("aiEndpoint", "");
+        AI_MODEL = builder.comment("Custom model id (used when useCustomAiModel is true, required for Ollama).")
+                .define("aiModel", "");
+        AI_PROVIDER = builder.comment("The provider used to power the AI.")
+                .defineEnum("aiProvider", AiProvider.OPENAI);
+        AI_MODEL_PRESET = builder.comment("Model preset used when no custom model is set.")
+                .defineEnum("aiModelPreset", AiModelPreset.SMART);
+        USE_CUSTOM_AI_MODEL = builder.comment("Use aiModel instead of the Smart/Fast preset.")
+                .define("useCustomAiModel", false);
+        AI_THINK = builder.comment("Ask the provider for reasoning/thinking output when it supports it.")
+                .define("aiThink", true);
         builder.pop();
 
         builder.push("VoiceSettings");
-        USE_TTS = builder.comment("Use the text to speech at all").define("useTTS", true);
-        TTS_PROVIDER = builder.comment("Provider to use for Text To Speech").defineEnum("ttsProvider", TTSProvider.NATIVE);
-        TTS_ENDPOINT = builder.comment("URL of the TTS server").define("ttsEndpoint", "");
-        TTS_API_KEY = builder.comment("Your TTS API Key (Cartesia)").define("ttsApiKey", "");
-        TTS_LANGUAGE = builder.comment("The language Verity speaks (Cartesia)").defineEnum("ttsLanguage", TTSLanguage.English);
-        ENDPOINT_VOICE = builder.comment("The voice the selected TTS Provider uses (Cartesia Voice ID, Kokoro)").define("endpointVoice", "am_fenrir");
-        VOICE = builder.comment("Choose the voice Verity has").define("voice", "Daniel");
-        KOKORO_VOICE = builder.comment("The voice Kokoro uses.").defineEnum("kokoroVoice", KokoroVoice.am_fenrir);
-        KOKORO_MODEL = builder.comment("Model for Kokoro").define("kokoroModel", "");
+        USE_TTS = builder.comment("Enable text to speech at all.").define("useTTS", true);
+        TTS_PROVIDER = builder.comment("Text to speech backend.").defineEnum("ttsProvider", TTSProvider.NATIVE);
+        TTS_ENDPOINT = builder.comment("URL of the TTS server (empty = provider default).")
+                .define("ttsEndpoint", "");
+        TTS_API_KEY = builder.comment("API key for the endpoint TTS provider.").define("ttsApiKey", "");
+        TTS_LANGUAGE = builder.comment("Language Verity speaks with the endpoint provider.")
+                .defineEnum("ttsLanguage", TTSLanguage.English);
+        ENDPOINT_VOICE = builder.comment("Voice id used by the endpoint/Kokoro provider.")
+                .define("endpointVoice", "am_fenrir");
+        VOICE = builder.comment("Named voice used by the native provider.").define("voice", "Daniel");
+        KOKORO_VOICE = builder.comment("Kokoro voice.").defineEnum("kokoroVoice", KokoroVoice.am_fenrir);
+        KOKORO_MODEL = builder.comment("Kokoro model path or id (empty = bundled default).")
+                .define("kokoroModel", "");
         builder.pop();
 
         builder.push("SpeechSettings");
-        STT_PROVIDER = builder.comment("Provider to use for Speech To Text").defineEnum("sttProvider", STTProvider.NATIVE);
-        GROQ_KEY = builder.comment("API Key for GROQ.").define("groqKey", "");
-        STT_ENDPOINT = builder.comment("Custom endpoint for STT").define("sttEndpoint", "");
-        STT_MODEL = builder.comment("Custom model for STT").define("sttModel", "");
+        STT_PROVIDER = builder.comment("Speech to text backend.").defineEnum("sttProvider", STTProvider.NATIVE);
+        GROQ_KEY = builder.comment("API key used for Groq speech to text.").define("groqKey", "");
+        STT_ENDPOINT = builder.comment("Custom endpoint for speech to text.").define("sttEndpoint", "");
+        STT_MODEL = builder.comment("Custom model for speech to text.").define("sttModel", "");
         builder.pop();
 
         builder.push("Custom");
-        COLOR = builder.comment("The Hue of Verity's texture color (0 to 360 degrees).").defineInRange("colorHue", 0, 0, 360);
-        VERITY_CUSTOM_NAME = builder.comment("The custom name for Verity. Leave empty to use default 'Verity'.").define("customName", "Verity");
-        PERSONALITY = builder.comment("The custom personality for Verity.").define("customPersonality", "normal");
+        COLOR = builder.comment("Hue of Verity's texture color (0 = unchanged, 1..360 degrees).")
+                .defineInRange("colorHue", 0, 0, 360);
+        VERITY_CUSTOM_NAME = builder.comment("Display name for Verity.").define("customName", "Verity");
+        PERSONALITY = builder.comment("Extra personality instructions appended to the system prompt.")
+                .define("customPersonality", "normal");
         builder.pop();
 
         builder.push("AdvancedSettings");
-        DEV_MODE = builder.comment("Enables dev mode (verbose AI logging).").define("devMode", false);
+        DEV_MODE = builder.comment("Verbose AI/tool logging.").define("devMode", false);
         builder.pop();
 
-        builder.pop();
         SPEC = builder.build();
+    }
+
+    private VerityConfig() {
     }
 }

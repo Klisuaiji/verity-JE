@@ -1,56 +1,46 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.world.item.ItemStack
- *  varmite.verity.environment.items.VerityVariants
- */
 package varmite.verity.environment.items;
 
-import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import varmite.verity.Verity;
+import varmite.verity.entity.verity.VerityEntity;
 
-/*
- * Exception performing whole class analysis ignored.
+/**
+ * Resolves the appearance stored on a Verity item stack.
+ *
+ * <p>The authoritative variant list lives in {@link VerityEntity#VALID_VARIANTS};
+ * this class must not keep a second copy (the two lists had already drifted apart).
  */
 public final class VerityVariants {
-    private static final List<String> VALID_VARIANTS = List.of("crazy_talking", "happy", "happy_sleep", "happy_talking", "hurt", "neutral", "noface", "serious_1", "serious_2", "serious_3", "serious_talking", "evil", "evil_talking", "smiling_evil", "crazy", "neutral_talking");
-
     private VerityVariants() {
     }
 
+    /** @return the stored, sanitised variant name of {@code stack}. */
     public static String fromStack(ItemStack stack) {
-        if (stack.has(DataComponents.CUSTOM_DATA)) {
-            CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            if (tag != null && tag.contains("VerityVariant")) {
-                return VerityVariants.sanitize(tag.getString("VerityVariant"));
-            }
-        }
-        return "happy";
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        return sanitize(tag.getString("VerityVariant"));
     }
 
+    /** @return the texture of {@code variant}, falling back to the default appearance. */
     public static ResourceLocation entityTexture(String variant) {
-        String safeVariant = VerityVariants.sanitize((String)variant);
-        if (!VALID_VARIANTS.contains(safeVariant)) {
-            safeVariant = "happy";
+        String safeVariant = sanitize(variant);
+        if (!VerityEntity.VALID_VARIANTS.contains(safeVariant)) {
+            safeVariant = VerityEntity.VARIANT_DEFAULT;
         }
-        return ResourceLocation.fromNamespaceAndPath((String)"verity", (String)("textures/entity/" + safeVariant + ".png"));
+        return ResourceLocation.fromNamespaceAndPath(Verity.MOD_ID,
+                "textures/entity/" + safeVariant + ".png");
     }
 
     private static String sanitize(String variant) {
-        if (variant != null && !variant.isBlank()) {
-            if (variant.endsWith(".png")) {
-                variant = variant.substring(0, variant.length() - 4);
-            }
-            return variant;
+        if (variant == null || variant.isBlank()) {
+            return VerityEntity.VARIANT_DEFAULT;
         }
-        return "happy";
+        String cleaned = variant.endsWith(".png")
+                ? variant.substring(0, variant.length() - 4)
+                : variant;
+        return VerityEntity.VALID_VARIANTS.contains(cleaned) ? cleaned : VerityEntity.VARIANT_DEFAULT;
     }
 }
-

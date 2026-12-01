@@ -1,12 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.world.entity.Mob
- *  net.minecraft.world.entity.ai.goal.BreakDoorGoal
- *  varmite.verity.entity.demon.goals.DemonBreakDoorGoal
- *  varmite.verity.entity.demon.VerityDemonEntity
- */
 package varmite.verity.entity.demon.goals;
 
 import net.minecraft.world.entity.Mob;

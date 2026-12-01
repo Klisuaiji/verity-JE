@@ -58,6 +58,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -75,7 +76,7 @@ import varmite.verity.entity.llm.builder.LocalTTSBuilder;
 import varmite.verity.entity.llm.builder.PromptBuilder;
 import varmite.verity.entity.llm.store.chat.ChatMemoryManager;
 import varmite.verity.entity.llm.store.chat.MinecraftChatMemoryStore;
-import varmite.verity.entity.VerityState;
+import varmite.verity.event.ModEvents;
 import varmite.verity.entity.verity.VerityEntity;
 import varmite.verity.event.WorldSpawnData;
 import varmite.verity.triggers.ModTriggers;
@@ -156,7 +157,7 @@ public class AiAPI {
 
         int maxDays = VerityConfig.DAY_COUNT.get();
 
-        if (currentKarma >= 9000.0f) {
+        if (currentKarma >= ModEvents.KARMA_MAX) {
             allowedFaces = "happy, happy_talking, neutral, neutral_talking";
             messageLengthRule = "Message length: 1-3 sentences. Be expressive and warm.";
         } else if (currentDay >= (long) (maxDays - 1) && maxDays > 1) {
@@ -174,7 +175,7 @@ public class AiAPI {
             allowedFaces = "happy, happy_talking, neutral, neutral_talking";
         }
 
-        if (VerityState.isMonstrous) {
+        if (ModEvents.isMonstrous) {
             karmaDisposition = "evil, hostile, terrifying.";
             allowedFaces = "noface";
             messageLengthRule = "MESSAGE MUST be exactly ONE word (e.g., 'Die', 'Run'). NO sentences.";
@@ -239,8 +240,8 @@ public class AiAPI {
                     .tools(tools)
             .toolExecutionErrorHandler((error, errorContext) -> {
                 if (VerityConfig.DEV_MODE.get()) {
-                    error.printStackTrace();
-                    System.out.println(errorContext);
+                    Verity.LOGGER.error("Unhandled exception", error);
+                    Verity.LOGGER.info("Tool call context: {}", errorContext);
                 } else {
                     Verity.LOGGER.error("[Verity AI] Tool call failed: {}", error.toString());
                 }
@@ -259,19 +260,32 @@ public class AiAPI {
                 answer = "No answer provided, try again!";
             }
 
-            ServerLevel serverLevel = (ServerLevel) verity.level();
-            WorldSpawnData spawnData = WorldSpawnData.get(serverLevel);
+            // Advancement criteria are server-thread-only; this method runs on the
+            // inference thread, so the triggers are bounced back onto the server.
             if (player != null) {
-                if (spawnData.verityKarma < 7.0f) {
-                    ModTriggers.BAD_KARMA_TRIGGER.get().trigger(player);
-                }
-                if (spawnData.verityKarma > 14.0f) {
-                    ModTriggers.GOOD_KARMA_TRIGGER.get().trigger(player);
+                ServerLevel serverLevel = (ServerLevel) verity.level();
+                WorldSpawnData spawnData = WorldSpawnData.get(serverLevel);
+                float karma = spawnData.verityKarma;
+                MinecraftServer server = verity.getServer();
+                if (server != null) {
+                    server.execute(() -> {
+                        if (!player.isRemoved() && player.isAlive()) {
+                            if (karma < ModEvents.KARMA_BAD) {
+                                ModTriggers.BAD_KARMA_TRIGGER.get().trigger(player);
+                            }
+                            if (karma > ModEvents.KARMA_GOOD) {
+                                ModTriggers.GOOD_KARMA_TRIGGER.get().trigger(player);
+                            }
+                        }
+                    });
                 }
             }
             return answer;
         } catch (Exception e) {
-            e.printStackTrace();
+            if (VerityConfig.DEV_MODE.get()) {
+                Verity.LOGGER.error("Unhandled exception", e);
+            }
+            Verity.LOGGER.warn("AI query failed: {}", e.toString());
             showSetupHint();
             Throwable cause = e.getCause();
             if (cause instanceof ConnectException) {
@@ -315,7 +329,7 @@ public class AiAPI {
         CompletableFuture.runAsync(() -> {
             try {
                 if (!SherpaBridge.isAvailable()) {
-                    System.err.println("[Verity] sherpa-onnx is not on the classpath; native STT stays disabled.");
+                    Verity.LOGGER.warn("[Verity] sherpa-onnx is not on the classpath; native STT stays disabled.");
                     return;
                 }
                 Path modelPath = ModelExtractor.getOrExtractModel();
@@ -325,13 +339,13 @@ public class AiAPI {
                         modelPath.resolve("tiny.en-tokens.txt").toString(),
                         2);
                 if (sherpaRecognizer != null) {
-                    System.out.println("[Verity] Offline Sherpa-ONNX Engine initialized!");
+                    Verity.LOGGER.info("[Verity] Offline Sherpa-ONNX Engine initialized!");
                 } else {
-                    System.err.println("[Verity] Failed to load Sherpa model. Check your model filenames!");
+                    Verity.LOGGER.warn("[Verity] Failed to load Sherpa model. Check your model filenames!");
                 }
             } catch (Throwable e) {
-                System.err.println("[Verity] Failed to load Sherpa model. Check your model filenames!");
-                e.printStackTrace();
+                Verity.LOGGER.warn("[Verity] Failed to load Sherpa model. Check your model filenames!");
+                Verity.LOGGER.error("Unhandled exception", e);
             }
         });
     }
@@ -343,7 +357,7 @@ public class AiAPI {
 
         if (VerityConfig.STT_PROVIDER.get() == STTProvider.NATIVE) {
             if (sherpaRecognizer == null) {
-                System.out.println("[Verity] First microphone use detected! Initializing Sherpa engine...");
+                Verity.LOGGER.info("[Verity] First microphone use detected! Initializing Sherpa engine...");
                 initLocalSTT();
                 return "";
             }
@@ -356,8 +370,8 @@ public class AiAPI {
                 String result = SherpaBridge.recognize(sherpaRecognizer, floatAudio, (int) format.getSampleRate());
                 return result != null ? result.trim() : "";
             } catch (Throwable e) {
-                System.err.println("[Verity STT] Failed to process speech locally with Sherpa.");
-                e.printStackTrace();
+                Verity.LOGGER.warn("[Verity STT] Failed to process speech locally with Sherpa.");
+                Verity.LOGGER.error("Unhandled exception", e);
                 return "";
             }
         }
@@ -433,11 +447,11 @@ public class AiAPI {
                 }
                 return transcribedText;
             }
-            System.err.println("[Verity STT Error]: " + response.statusCode() + " - " + response.body());
+            Verity.LOGGER.warn("[Verity STT Error]: " + response.statusCode() + " - " + response.body());
             return "";
         } catch (Exception e) {
-            System.err.println("[Verity STT] Failed to process speech upload stream.");
-            e.printStackTrace();
+            Verity.LOGGER.warn("[Verity STT] Failed to process speech upload stream.");
+            Verity.LOGGER.error("Unhandled exception", e);
             return "";
         }
     }
@@ -466,8 +480,8 @@ public class AiAPI {
                     Thread.sleep(100L);
                 }
             } catch (Exception e) {
-                System.err.println("[Verity Native TTS] Failed to use OS Narrator.");
-                e.printStackTrace();
+                Verity.LOGGER.warn("[Verity Native TTS] Failed to use OS Narrator.");
+                Verity.LOGGER.error("Unhandled exception", e);
             } finally {
                 setTalking(verity, false);
             }
@@ -494,7 +508,7 @@ public class AiAPI {
             try {
                 byte[] pcmData = LocalTTSBuilder.generateSpeech(text);
                 if (pcmData == null || pcmData.length == 0) {
-                    System.err.println("[Verity Local TTS] No audio generated (engine may have failed to load).");
+                    Verity.LOGGER.warn("[Verity Local TTS] No audio generated (engine may have failed to load).");
                     return;
                 }
                 AudioFormat format = LocalTTSBuilder.getFormat();
@@ -527,8 +541,8 @@ public class AiAPI {
                 if (verity != null) {
                     verity.clientIsTalking = false;
                 }
-                System.err.println("[Verity Local TTS] Failed to play local voice.");
-                e.printStackTrace();
+                Verity.LOGGER.warn("[Verity Local TTS] Failed to play local voice.");
+                Verity.LOGGER.error("Unhandled exception", e);
             }
         });
     }
@@ -600,13 +614,13 @@ public class AiAPI {
                                 .withStyle(ChatFormatting.RED),
                         true);
             }
-            System.out.println("[Verity TTS Error]: " + errorBody);
+            Verity.LOGGER.info("[Verity TTS Error]: " + errorBody);
         } catch (Exception e) {
             if (verity != null) {
                 verity.clientIsTalking = false;
             }
-            System.err.println("[Verity TTS] Failed to play voice.");
-            e.printStackTrace();
+            Verity.LOGGER.warn("[Verity TTS] Failed to play voice.");
+            Verity.LOGGER.error("Unhandled exception", e);
         }
     }
 
@@ -623,8 +637,8 @@ public class AiAPI {
                 })
                 .whenComplete((unused, throwable) -> {
                     if (throwable != null) {
-                        System.err.println("[Verity TTS] Failed playTTS.");
-                        throwable.printStackTrace();
+                        Verity.LOGGER.warn("[Verity TTS] Failed playTTS.");
+                        Verity.LOGGER.error("Unhandled exception", throwable);
                     }
                 });
     }

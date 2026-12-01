@@ -1,92 +1,67 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.logging.LogUtils
- *  net.neoforged.neoforge.NeoForge
- *  net.neoforged.neoforge.event.server.ServerStartingEvent
- *  net.neoforged.bus.api.IEventBus
- *  net.neoforged.bus.api.SubscribeEvent
- *  net.neoforged.fml.ModLoadingContext
- *  net.neoforged.fml.common.Mod
- *  net.neoforged.fml.config.IConfigSpec
- *  net.neoforged.fml.config.ModConfig$Type
- *  net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
- *  net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext
- *  org.slf4j.Logger
- *  varmite.verity.Verity
- *  varmite.verity.VerityConfig
- *  varmite.verity.environment.block.ModBlocks
- *  varmite.verity.entity.ModEntities
- *  varmite.verity.event.ModBusCommonSetup
- *  varmite.verity.event.ModEvents
- *  varmite.verity.environment.items.ModCreativeModeTabs
- *  varmite.verity.environment.items.ModItems
- *  varmite.verity.network.ModMessages
- *  varmite.verity.network.ModNetwork
- *  varmite.verity.environment.sounds.ModSounds
- *  varmite.verity.triggers.ModTriggers
- */
 package varmite.verity;
 
 import com.mojang.logging.LogUtils;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
-import varmite.verity.VerityConfig;
-import varmite.verity.environment.block.ModBlocks;
+import varmite.verity.client.ClientConfigIntegration;
 import varmite.verity.entity.ModEntities;
-import varmite.verity.event.ModBusCommonSetup;
-import varmite.verity.event.ModEvents;
-import varmite.verity.client.gui.PlayerKarmaProvider;
+import varmite.verity.environment.block.ModBlocks;
 import varmite.verity.environment.items.ModCreativeModeTabs;
 import varmite.verity.environment.items.ModItems;
 import varmite.verity.environment.sounds.ModSounds;
+import varmite.verity.event.ModBusCommonSetup;
+import varmite.verity.event.ModEvents;
 import varmite.verity.triggers.ModTriggers;
 
-@Mod(value="verity")
+/**
+ * Mod entry point for <strong>Verity JE</strong>.
+ *
+ * <p>Registration is deliberately kept in one place so the loading order is obvious:
+ * config → registries → game-bus events. Everything gameplay-related lives in
+ * {@link ModEvents}; everything that needs a client-only class lives in the
+ * {@code varmite.verity.client} package and is only touched after a dist check.
+ */
+@Mod(Verity.MOD_ID)
 public class Verity {
+    /** Mod id, also the resource namespace used by every JSON/asset in this project. */
     public static final String MOD_ID = "verity";
+
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Verity(IEventBus modEventBus, ModContainer modContainer) {
-        // Register the config EXACTLY ONCE. Registering the same ModConfigSpec for both
-        // CLIENT and COMMON creates two ModConfig objects that share one ModConfigSpec; in
-        // NeoForge 21.1 a ModConfigSpec keeps only a single 'loadedConfig', so the two .toml
-        // files clobber each other on reload and in-game changes never persisted. Every
-        // VerityConfig option is client-side (TTS, voice, color, the YACL screen) and is also
-        // visible to the integrated (single-player) server in the same JVM.
-        modContainer.registerConfig(ModConfig.Type.CLIENT, VerityConfig.SPEC);
-        // Register the in-game config screen factory via the ModContainer (NeoForge 1.21.1+ API).
-        // ModLoadingContext.get() is only valid inside @Mod constructors; using
-        // modContainer.registerExtensionPoint is the correct approach.
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class,
-                (IConfigScreenFactory) (container, previousScreen) -> VerityClient.createYACLScreen(previousScreen));
-        PlayerKarmaProvider.register(modEventBus);
+        // The spec is registered as COMMON on purpose: the dedicated server reads
+        // dayCount / karma / kill switches / AI settings while ticking, so a CLIENT
+        // config (only loaded in a client JVM) would throw as soon as a server-side
+        // handler touched a value.
+        modContainer.registerConfig(ModConfig.Type.COMMON, VerityConfig.SPEC);
+
+        // In-game config screen (YetAnotherConfigLib). Kept behind an explicit dist check
+        // *and* inside a client-only class: touching IConfigScreenFactory here would link
+        // the client-only Screen type while the mod is constructed on a dedicated server.
+        if (FMLEnvironment.dist.isClient()) {
+            ClientConfigIntegration.register(modContainer);
+        }
+
         modEventBus.addListener(this::commonSetup);
+        modEventBus.addListener(ModBusCommonSetup::registerAttributes);
+
         ModCreativeModeTabs.register(modEventBus);
         ModEntities.register(modEventBus);
         ModItems.register(modEventBus);
         ModSounds.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModTriggers.register(modEventBus);
+
         NeoForge.EVENT_BUS.register(ModEvents.class);
-        modEventBus.addListener(ModBusCommonSetup::registerAttributes);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-    }
-
-    @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event) {
-        LOGGER.info("Hello! I'm Verity.");
+        // Reserved hook: runs after registries are frozen, before any world loads.
     }
 }
-

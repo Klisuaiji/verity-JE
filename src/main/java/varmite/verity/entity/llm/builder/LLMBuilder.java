@@ -7,7 +7,6 @@ package varmite.verity.entity.llm.builder;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.model.mistralai.MistralAiChatModel;
-import dev.langchain4j.model.mistralai.MistralAiChatModelName;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import varmite.verity.VerityConfig;
@@ -47,6 +46,13 @@ public class LLMBuilder {
         return this;
     }
 
+    /**
+     * Builds the configured backend.
+     *
+     * <p>Every OpenAI-compatible provider (OpenAI, Groq, OpenRouter, Mistral, Ollama) uses
+     * the same {@code endpoint} + {@code model} pair, so a custom endpoint in the config
+     * actually takes effect instead of being silently overridden by a hardcoded URL.
+     */
     public ChatModel build() {
         return switch (this.provider) {
             case OLLAMA -> OllamaChatModel.builder()
@@ -72,7 +78,7 @@ public class LLMBuilder {
                     .logResponses(VerityConfig.DEV_MODE.get())
                     .build();
             case GROQ -> OpenAiChatModel.builder()
-                    .baseUrl("https://api.groq.com/openai/v1/")
+                    .baseUrl(this.endpoint)
                     .apiKey(this.apiKey)
                     .modelName(this.model)
                     .returnThinking(this.thinking)
@@ -80,7 +86,7 @@ public class LLMBuilder {
                     .logResponses(VerityConfig.DEV_MODE.get())
                     .build();
             case OPENROUTER -> OpenAiChatModel.builder()
-                    .baseUrl("https://openrouter.ai/api/v1/")
+                    .baseUrl(this.endpoint)
                     .apiKey(this.apiKey)
                     .modelName(this.model)
                     .returnThinking(this.thinking)
@@ -88,8 +94,9 @@ public class LLMBuilder {
                     .logResponses(VerityConfig.DEV_MODE.get())
                     .build();
             case MISTRAL -> MistralAiChatModel.builder()
+                    .baseUrl(this.endpoint)
                     .apiKey(this.apiKey)
-                    .modelName(MistralAiChatModelName.MISTRAL_SMALL_LATEST)
+                    .modelName(this.model)
                     .temperature(0.8)
                     .logResponses(VerityConfig.DEV_MODE.get())
                     .build();

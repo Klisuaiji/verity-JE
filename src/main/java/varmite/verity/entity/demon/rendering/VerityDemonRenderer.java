@@ -1,17 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  net.minecraft.client.renderer.MultiBufferSource
- *  net.minecraft.client.renderer.entity.EntityRendererProvider$Context
- *  net.minecraft.world.entity.Entity
- *  software.bernie.geckolib.model.GeoModel
- *  software.bernie.geckolib.renderer.GeoEntityRenderer
- *  varmite.verity.entity.demon.rendering.VerityDemonModel
- *  varmite.verity.entity.demon.rendering.VerityDemonRenderer
- *  varmite.verity.entity.demon.VerityDemonEntity
- */
 package varmite.verity.entity.demon.rendering;
 
 import com.mojang.blaze3d.vertex.PoseStack;

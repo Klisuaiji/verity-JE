@@ -1,18 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.registries.Registries
- *  net.minecraft.network.chat.Component
- *  net.minecraft.resources.ResourceKey
- *  net.minecraft.world.item.CreativeModeTab
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.ItemLike
- *  net.neoforged.bus.api.IEventBus
- *  net.neoforged.neoforge.registries.DeferredRegister
- *  varmite.verity.environment.items.ModCreativeModeTabs
- *  varmite.verity.environment.items.ModItems
- */
 package varmite.verity.environment.items;
 
 import java.util.function.Supplier;

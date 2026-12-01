@@ -1,68 +1,182 @@
-> **分支通道说明**：本分支（`beta`）为 **Beta 通道**，包含最新开发与测试版本内容，可能不稳定。正式稳定版本请查看 `release` 分支（正式发行通道）。
+# Welcome to neoVerity
 
-##  重要法律声明
-1. **非官方产物**：本仓库为教育性质的反编译学习产物，**绝非** Verity™ 模组的官方分支或重制版。
-2. **版权归属**：所有代码逻辑、资源文件（纹理、模型、音效）的**知识产权完全归属于** CurseForge 上的原始作者。
-3. **无侵权意图**：本仓库仅用于 **Minecraft 模组开发技术研究** 与 **个人学习**。
-4. **禁止商业化**：不得基于此代码进行任何收费、众筹或广告盈利行为。
-5. **代码审查专用**：此代码仅用于研究混淆/加密技术或 API 调用逻辑，不提供可运行的成品或替代版本。
+> **Before anything else, you must understand our license.**
 
-##  稳定性声明
-- 此代码为反编译产物，可能存在**逻辑缺失、混淆残留或运行时崩溃**。
-- 不建议将其导入正式开发环境，由此引发的任何存档损坏或客户端崩溃，责任自负。
+neoVerity is the NeoForge 1.21.1 port of **Verity JE**, a Minecraft mod that puts an
+AI-driven companion named **Verity™** into your world. The port was produced by
+decompiling the original 1.20.1/1.12.2 sources and re-implementing them against the
+modern NeoForge API, then reviewed and repaired by hand.
 
-# Verity™ (NeoForge 1.21.1)
+---
 
-[English README](README_EN.md)
+## License and legal notice (All Rights Reserved)
 
-[![CurseForge](https://img.shields.io/badge/CurseForge-Verity_JE-f16436?logo=curseforge)](https://www.curseforge.com/minecraft/mc-mods/verity-je)
-[![Modrinth](https://img.shields.io/badge/Modrinth-Verity_JE-1bd96a?logo=modrinth)](https://modrinth.com/mod/verity-je-official)
-> 一个为 Minecraft打造的 **AI 伙伴模组**——把名为 **Verity™** 的角色带进你的世界。
+This repository is **not** an official release, fork or continuation of Verity. It is
+published **without any open-source license** — All Rights Reserved.
 
-## 简介
+The following four points are the complete and authoritative statement of the
+repository owner. Nothing else in this document extends, relaxes or replaces them.
 
-Verity 是一个基于 NeoForge 的模组，核心是一个由 **Groq API** 驱动、支持**实时语音对话**的 AI 伙伴。你可以按住按键与它说话，它既能用 **原生 TTS** 朗读回应，也能在游戏中通过音符盒 / 唱片机播放声音。除了对话，Verity 还拥有一套完整的内容：恶魔形态 **VERITY**、 **盒子**、**手电筒** 与 **Verity 唱片**。
+> 版权归属原作者所有，我无权代理其面开发与进一步移植，仅对本仓库负责任。
+>
+> 对本仓库 fork 与 git 代表你/你们同意并知晓了其风险。
+>
+> 严格拒绝任何的商业活动开发目的，仅做个人游玩与学习使用。
+>
+> 如果你下载其移植产物代表你已了解其违反了ARR协议。
+>
+> **Kulisajii（苦力酸菌 · kulisaiji@gmail.com）声明于 2026 年**
 
-## 特性
+English rendering of the same four points (translation only, the Chinese text above
+prevails):
 
--  **AI 对话**：接入 Groq API，可在配置界面填写 API Key 与“智能等级（模型）”。
--  **语音交互**：支持“按住说话”与“切换麦克风”，使用原生 TTS 进行语音朗读。
--  **盒子**：可交互的实体，内含 Verity 的“小彩蛋”与音效。
--  **手电筒**：实用照明道具。
--  **Verity 唱片**：专属背景音乐唱片。
--  **配置项**：AI 设置、是否要求称呼 “Verity”、是否播放视频、是否使用原生 TTS 等。
--  **联机支持**：多人模式下所有客户端需配置相同的 API Key。
+1. Copyright belongs to the original author. The maintainer does not represent the
+   original author, is not authorised to develop or port the mod on their behalf, and
+   is responsible **only for this repository**.
+2. Forking this repository or cloning it with git means you/your organisation
+   acknowledge and accept the risks involved.
+3. Any commercial use or commercial development purpose is strictly refused. Personal
+   play and study only.
+4. If you download any compiled port artifact, you acknowledge that doing so violates
+   the All Rights Reserved license.
 
-## 环境要求
+Consequences that follow from point 4: no compiled jar is published by this repository
+and the CI does not upload artifacts. Build it locally for your own single-player
+world; do not redistribute it.
 
-| 依赖 | 版本 |
+See [LICENSE](LICENSE) for the long form.
+
+---
+
+## What this mod does
+
+- An AI companion that talks in chat and out loud (text-to-speech), with persistent
+  memory of your conversations.
+- A story arc: a mysterious **Box** appears on your first join, Verity comes out of it,
+  a karma bar tracks how you treat it, and after a configurable number of in-game days
+  the companion turns into the **demon form** — which may disconnect you if it kills
+  you.
+- A **flashlight** that actually lights the world (server-placed light blocks plus a
+  client-side lightmap boost), a **music disc**, a **structures**-based secret, and
+  ten advancements.
+- "True darkness": light sources are the only light, configurable.
+
+## Status of this port
+
+The port has been reviewed end to end. Behavioural fixes landed in this repository
+include: AI memory initialisation (the assistant previously failed on every message
+with `IllegalStateException`), the AI tool state (tools referred to an entity field
+that was never assigned, so `change_expression`/`teleport_to_player`/`play_sound`
+always answered "I am not in the world"), the mod config being registered as CLIENT
+(which crashed a dedicated server on the first Verity tick), the datapack directories
+still using 1.20 names (advancements and structures were never loaded), and two mixins
+missing from `mixins.verity.json` (the flashlight lighting was dead code).
+
+Known limitations, kept intentionally rather than hidden:
+
+- Story state (`hasSpawned`, the tracked Verity instance, karma timers) is static and
+  therefore single-player oriented. A dedicated server hosting several worlds resets
+  it on server stop, but simultaneous storylines are not supported.
+- The bundled speech models (`sherpa-model.zip`, `tts/piper.zip`) add ~130 MB to the
+  jar. They are extracted to `config/verity/` on first use.
+- A few in-game lines are still hard-coded English strings instead of translation keys.
+- API keys are stored in the world-agnostic common config; on a server, every client
+  and the server must agree on the AI configuration.
+
+## Requirements
+
+| Component | Version |
 | --- | --- |
 | Minecraft | 1.21.1 |
-| NeoForge | 21.1.234 |
+| NeoForge | 21.1.248 or newer (compiled against 21.1.265) |
 | Java | 21 |
+| GeckoLib | 4.7+ (required) |
+| YetAnotherConfigLib (YACL) | 3.7+ (client only, required for the config screen) |
 
-## 构建
-
-本项目使用 Gradle（NeoForge ModDev 插件）。需要联网以下载 NeoForge / Minecraft 依赖。
+## Building from source
 
 ```bash
-# 使用包装器构建（自动下载 Gradle）
-./gradlew build
-
-# 构建产物位于：
-build/libs/verity-5.7.3.jar
+./gradlew build        # -> build/libs/verity-<version>.jar  (local use only)
+./gradlew runClient    # dev client
+./gradlew runServer    # dev dedicated server (accepts eula automatically in dev)
 ```
 
-Windows 用户请使用 `gradlew.bat`。
+The first build downloads NeoForge, Minecraft and the langchain4j modules; an internet
+connection is required. On Windows use `gradlew.bat`.
 
-## 资源说明
+## Installing
 
-模组资源位于 `src/main/resources/assets/`：
+1. Install NeoForge 21.1.248+ for Minecraft 1.21.1.
+2. Drop GeckoLib 4.x and YACL 3.x into `mods/`.
+3. Build the jar (see above) and put it in `mods/` as well.
+4. Launch once. `config/verity-common.toml` is created next to the other configs.
 
-- `assets/verity/`：模组自有资源（贴图、音效、模型、Geo/动画、语言文件）。
-- `assets/minecraft/`：对原版命名空间的**自定义覆盖**（如 `lang/en_us.json`、`texts/splashes.txt`、主菜单全景图、草/树叶颜色映射）。
+## Configuration
 
-## 版权声明
+Everything lives in `config/verity-common.toml` and is editable in game through
+**Mods → Verity JE → Config** (YACL screen). The spec is registered as **COMMON** on
+purpose: the dedicated server reads day count, karma and kill switches while ticking.
 
-本仓库所有代码（含反编译产物）的版权归属于原始模组作者，仅以学习研究目的提供代码阅读参考。
-本仓库**不授予任何形式的开源许可**（All Rights Reserved）。详见 [LICENSE](LICENSE)。
+| Section | Keys | Meaning |
+| --- | --- | --- |
+| `GeneralSettings` | `dayCount`, `canCrash`, `playVideo`, `requireVerity`, `trueDarkness` | Story pacing, the "kick on death" behaviour, intro movie, name requirement, darkness mode |
+| `GeneralSettings` | `killEntities`, `killWildlife`, `killVillagers`, `clearPeacefulMobs` | Kill switches; `killEntities` is the master switch |
+| `GeneralSettings` | `showKarma`, `immersiveMode` | HUD bar, hide all Verity UI/chat |
+| `AISettings` | `aiProvider`, `aiModelPreset`, `useCustomAiModel`, `aiModel`, `aiEndpoint`, `apiKey`, `aiThink` | Chat backend and model selection |
+| `VoiceSettings` | `useTTS`, `ttsProvider`, `ttsEndpoint`, `ttsApiKey`, `ttsLanguage`, `voice`, `endpointVoice`, `kokoroVoice`, `kokoroModel` | Text to speech |
+| `SpeechSettings` | `sttProvider`, `groqKey`, `sttEndpoint`, `sttModel` | Speech to text (push to talk) |
+| `Custom` | `colorHue`, `customName`, `customPersonality` | Appearance and persona |
+| `AdvancedSettings` | `devMode` | Verbose AI/tool logging |
+
+`aiProvider` accepts `OPENAI`, `GROQ`, `OPENROUTER`, `MISTRAL`, `GEMINI`, `OLLAMA`.
+OpenAI-compatible endpoints must include their API version path (`/v1`); the provider
+defaults in the mod already do. `OLLAMA` additionally needs `useCustomAiModel = true`
+and a downloaded model tag in `aiModel`.
+
+## Commands
+
+| Command | Permission | Purpose |
+| --- | --- | --- |
+| `/changekarma <0-20>` | operator | Overwrite the world karma value |
+| `/verityface <variant>` | operator | Force Verity's expression (tab completion lists variants) |
+| `/recoververity` | player | Re-spawn a lost Verity next to you (1 h cooldown, per server session) |
+| `/clear_history` | operator | Wipe the world's AI chat memory |
+
+## Repository layout
+
+```
+src/main/java/varmite/verity/
+  Verity.java               entry point, registration order
+  VerityConfig.java         COMMON config spec
+  VerityClient.java         client setup, YACL screen
+  entity/
+    verity/                 the companion (physics-ball entity, progression, rendering)
+    demon/                  demon form, goals, climbable path finding
+    veritybox/              the box entity
+    llm/                    langchain4j integration: AiAPI, AiManager, tools, memory stores
+    AI/                     sherpa-onnx bridge (reflection based, optional)
+  event/                    game-bus handlers, world save data, spawn scheduling
+  environment/              registries (items, blocks, sounds), mixins, flashlight logic
+  client/                   HUD, keybinds, microphone, dynamic lights, intro screen
+  types/                    provider/model/voice enums
+src/main/resources/
+  assets/verity/            models, textures, sounds, lang, bundled speech models
+  data/verity/              advancements, jukebox songs, worldgen structures
+  data/minecraft/tags/      music disc tag
+```
+
+## Contributing
+
+Bug reports, ideas and questions are welcome through the issue templates. Pull
+requests should fill in `PULL_REQUEST_TEMPLATE.md`, including how the change was
+tested (`./gradlew build` plus `./gradlew runServer` for anything gameplay related).
+
+## Credits
+
+- **ThatMob / Varmite** — original Verity mod and all original assets.
+- **Kulisajii (苦力酸菌)** — decompilation, porting and maintenance of this repository.
+- GeckoLib, YetAnotherConfigLib, langchain4j and sherpa-onnx for the libraries that
+  make the port possible.
+
+Verity™ and all original content remain the property of their respective rights
+holders.

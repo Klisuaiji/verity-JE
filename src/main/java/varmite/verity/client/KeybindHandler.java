@@ -1,19 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.neoforged.api.distmarker.Dist
- *  net.neoforged.neoforge.client.event.ClientTickEvent
- *  net.neoforged.neoforge.event.TickEvent$Phase
- *  net.neoforged.bus.api.SubscribeEvent
- *  net.neoforged.fml.common.EventBusSubscriber
- *  varmite.verity.client.KeybindHandler
- *  varmite.verity.client.KeybindRegistry
- *  varmite.verity.client.audio.MicrophoneManager
- *  varmite.verity.client.audio.MicrophoneRecorder
- *  varmite.verity.entity.llm.AiAPI
- */
 package varmite.verity.client;
 import net.neoforged.fml.common.EventBusSubscriber;
 
@@ -30,7 +14,7 @@ import varmite.verity.client.audio.MicrophoneRecorder;
 import varmite.verity.entity.llm.AiAPI;
 
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-@EventBusSubscriber(modid="verity", bus=EventBusSubscriber.Bus.GAME, value={Dist.CLIENT})
+@EventBusSubscriber(modid="verity", value={Dist.CLIENT})
 public class KeybindHandler {
     private static boolean isRecording = false;
     private static final MicrophoneRecorder RECORDER = new MicrophoneRecorder();

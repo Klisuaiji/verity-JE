@@ -1,15 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.resources.sounds.AbstractTickableSoundInstance
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.util.RandomSource
- *  varmite.verity.client.sound.DemonChaseSoundInstance
- *  varmite.verity.entity.demon.VerityDemonEntity
- *  varmite.verity.environment.sounds.ModSounds
- */
 package varmite.verity.client.sound;
 
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;

@@ -1,14 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.nbt.ListTag
- *  net.minecraft.nbt.Tag
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.world.level.saveddata.SavedData
- *  varmite.verity.event.WorldSpawnData
- */
 package varmite.verity.event;
 
 import net.minecraft.core.HolderLookup;

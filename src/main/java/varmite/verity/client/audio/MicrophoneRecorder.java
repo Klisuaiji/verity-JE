@@ -1,16 +1,7 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.neoforged.api.distmarker.Dist
- *  net.neoforged.api.distmarker.OnlyIn
- *  varmite.verity.client.audio.MicrophoneManager
- *  varmite.verity.client.audio.MicrophoneRecorder
- *  varmite.verity.entity.llm.AiAPI
- */
 package varmite.verity.client.audio;
 
 import java.io.ByteArrayOutputStream;
+import varmite.verity.Verity;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import javax.sound.sampled.AudioFormat;
@@ -67,7 +58,7 @@ public class MicrophoneRecorder {
             } else if (AudioSystem.isLineSupported(info)) {
                 this.targetLine = (TargetDataLine)AudioSystem.getLine(info);
             } else {
-                System.err.println("[Verity Audio] Microphone not supported on this system!");
+                Verity.LOGGER.warn("[Verity Audio] Microphone not supported on this system!");
                 return;
             }
             this.targetLine.open(format);
@@ -78,11 +69,11 @@ public class MicrophoneRecorder {
             this.recordingThread = new Thread(() -> this.recordLoop(), "Verity-Audio-Recorder");
             this.recordingThread.setDaemon(true);
             this.recordingThread.start();
-            System.out.println("[Verity Audio] Microphone line opened. Recording...");
+            Verity.LOGGER.info("[Verity Audio] Microphone line opened. Recording...");
         }
         catch (LineUnavailableException e) {
-            System.err.println("[Verity Audio] Failed to open microphone line.");
-            e.printStackTrace();
+            Verity.LOGGER.warn("[Verity Audio] Failed to open microphone line.");
+            Verity.LOGGER.error("Unhandled exception", e);
         }
     }
 
@@ -126,7 +117,7 @@ public class MicrophoneRecorder {
                 }
             }
             byte[] audioData = this.audioStream.toByteArray();
-            System.out.println("[Verity Audio] Recording stopped. Captured " + audioData.length + " bytes. Decoding...");
+            Verity.LOGGER.info("[Verity Audio] Recording stopped. Captured " + audioData.length + " bytes. Decoding...");
             return AiAPI.transcribeAudio((byte[])audioData, (AudioFormat)this.getAudioFormat());
         }).thenAccept(transcribedText -> {
             if (onTranscriptionComplete != null) {
@@ -153,7 +144,7 @@ public class MicrophoneRecorder {
                 Thread.currentThread().interrupt();
             }
         }
-        System.out.println("[Verity Audio] Recording stopped. Captured " + this.audioStream.size() + " bytes.");
+        Verity.LOGGER.info("[Verity Audio] Recording stopped. Captured " + this.audioStream.size() + " bytes.");
         return this.audioStream.toByteArray();
     }
 }

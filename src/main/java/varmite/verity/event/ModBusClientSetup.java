@@ -3,6 +3,7 @@
  */
 package varmite.verity.event;
 import net.neoforged.fml.common.EventBusSubscriber;
+import varmite.verity.Verity;
 
 import java.util.Map;
 import net.minecraft.client.resources.model.BakedModel;
@@ -33,7 +34,7 @@ import varmite.verity.entity.verity.rendering.VerityEntityTexture;
 import varmite.verity.client.gui.KarmaHudOverlay;
 import varmite.verity.environment.items.UnshadedBakedModel;
 
-@EventBusSubscriber(modid="verity", bus=EventBusSubscriber.Bus.MOD, value={Dist.CLIENT})
+@EventBusSubscriber(modid="verity", value={Dist.CLIENT})
 public class ModBusClientSetup {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -70,7 +71,7 @@ public class ModBusClientSetup {
         event.enqueueWork(VerityPreviewTexture::init);
         event.enqueueWork(VerityEntityTexture::init);
         event.enqueueWork(() -> {
-            System.out.println("[Verity Boot] FMLClientSetupEvent fired! Starting STT Init...");
+            Verity.LOGGER.info("[Verity Boot] FMLClientSetupEvent fired! Starting STT Init...");
             AiAPI.initLocalSTT();
         });
     }

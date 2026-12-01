@@ -1,16 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.sounds.SoundEvent
- *  net.neoforged.bus.api.IEventBus
- *  net.neoforged.neoforge.registries.DeferredRegister
- *  net.neoforged.neoforge.registries.NeoForgeRegistries
- *  net.neoforged.neoforge.registries.IForgeRegistry
- *  net.neoforged.neoforge.registries.RegistryObject
- *  varmite.verity.environment.sounds.ModSounds
- */
 package varmite.verity.environment.sounds;
 
 import net.minecraft.core.registries.Registries;

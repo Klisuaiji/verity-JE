@@ -1,12 +1,33 @@
 Copyright (c) 2026 Kulisaiji.
-Porting work (NeoForge/Fabric adaptation, localization, configuration) © 2026 Kulisaiji.
+Porting work (NeoForge 1.21.1 adaptation, localization, configuration) (c) 2026 Kulisaiji.
 All original Verity-JE code, including any decompiled output derived from Verity-JE,
 remains the copyright of the original author (ThatMob) and respective rights holders.
 
-This repository is published **without any open-source license**.
+ALL RIGHTS RESERVED (ARR)
+
+The repository owner's statement, verbatim (Chinese is authoritative, an English
+translation follows):
+
+  版权归属原作者所有，我无权代理其面开发与进一步移植，仅对本仓库负责任。
+  对本仓库 fork 与 git 代表你/你们同意并知晓了其风险。
+  严格拒绝任何的商业活动开发目的，仅做个人游玩与学习使用。
+  如果你下载其移植产物代表你已了解其违反了ARR协议。
+  Kulisajii（苦力酸菌 kulisaiji@gmail.com）声明于2026年
+
+1. Copyright belongs to the original author. The maintainer does not represent the
+   original author, is not authorised to develop or port the mod on their behalf, and
+   is responsible only for this repository.
+2. Forking this repository or cloning it with git means you acknowledge and accept
+   the risks involved.
+3. Any commercial use or commercial development purpose is strictly refused.
+   Personal play and study only.
+4. Downloading any compiled port artifact means you acknowledge that doing so
+   violates the All Rights Reserved license.
+
+This repository is published without any open-source license.
 No permission is granted to use, reproduce, modify, compile into distributable
 artifacts (.jar), redistribute, or create derivative works based on this code
-for any purpose other than **private study and research**.
+for any purpose other than private study and research.
 
 You may:
 - View and read the source for learning purposes.
@@ -26,12 +47,20 @@ please contact the porter for removal.
 ==============================================================================
 
 版权所有 (c) 2026 Kulisaiji。
-移植工作（NeoForge/Fabric 适配、本地化、配置）© 2026 Kulisaiji。
+移植工作（NeoForge 1.21.1 适配、本地化、配置）© 2026 Kulisaiji。
 所有 Verity-JE 原始代码，包括任何由 Verity-JE 反编译得出的产物，
 其版权仍归原作者（ThatMob）及相关权利持有人所有。
 
-本仓库以**无开源许可证**方式发布。
-除**个人学习与研究**之外，不授予任何使用、复制、修改、编译为可分发包（.jar）、
+保留所有权利（ARR）
+
+版权归属原作者所有，我无权代理其面开发与进一步移植，仅对本仓库负责任。
+对本仓库 fork 与 git 代表你/你们同意并知晓了其风险。
+严格拒绝任何的商业活动开发目的，仅做个人游玩与学习使用。
+如果你下载其移植产物代表你已了解其违反了ARR协议。
+Kulisajii（苦力酸菌 kulisaiji@gmail.com）声明于2026年
+
+本仓库以无开源许可证方式发布。
+除个人学习与研究之外，不授予任何使用、复制、修改、编译为可分发包（.jar）、
 再分发或基于此代码创作衍生作品的权利。
 
 您可以：

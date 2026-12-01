@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package varmite.verity.types;
 
 import java.util.Map;

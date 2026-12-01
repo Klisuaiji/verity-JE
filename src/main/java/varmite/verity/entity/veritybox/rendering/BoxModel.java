@@ -1,12 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.resources.ResourceLocation
- *  software.bernie.geckolib.model.GeoModel
- *  varmite.verity.entity.veritybox.rendering.BoxModel
- *  varmite.verity.entity.veritybox.BoxEntity
- */
 package varmite.verity.entity.veritybox.rendering;
 
 import net.minecraft.resources.ResourceLocation;

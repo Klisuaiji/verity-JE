@@ -1,22 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.player.LocalPlayer
- *  net.minecraft.client.renderer.MultiBufferSource
- *  net.minecraft.client.renderer.entity.EntityRenderer
- *  net.minecraft.client.renderer.entity.EntityRendererProvider$Context
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.util.Mth
- *  net.minecraft.world.entity.Entity
- *  varmite.verity.VerityConfig
- *  varmite.verity.entity.utils.SphereEntityRenderer
- *  varmite.verity.entity.utils.SphereRenderHelper
- *  varmite.verity.entity.verity.rendering.VerityAnimation
- *  varmite.verity.entity.verity.VerityEntity
- */
 package varmite.verity.entity.utils;
 
 import com.mojang.blaze3d.vertex.PoseStack;

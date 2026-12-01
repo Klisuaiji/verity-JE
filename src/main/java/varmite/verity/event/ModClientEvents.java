@@ -1,31 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.client.gui.screens.TitleScreen
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.SectionPos
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.api.distmarker.Dist
- *  net.neoforged.neoforge.client.event.ScreenEvent$Opening
- *  net.neoforged.neoforge.client.event.ClientTickEvent
- *  net.neoforged.neoforge.event.TickEvent$Phase
- *  net.neoforged.neoforge.client.event.ClientTickEvent
- *  net.neoforged.bus.api.SubscribeEvent
- *  net.neoforged.fml.common.EventBusSubscriber
- *  varmite.verity.VerityConfig
- *  varmite.verity.client.DynamicLightManager
- *  varmite.verity.client.DynamicLightManager$Beam
- *  varmite.verity.client.IntroVideoScreen
- *  varmite.verity.event.ModClientEvents
- *  varmite.verity.environment.items.ModItems
- */
 package varmite.verity.event;
 import net.neoforged.fml.common.EventBusSubscriber;
 
@@ -54,12 +26,11 @@ import varmite.verity.client.DynamicLightManager;
 import varmite.verity.client.IntroVideoScreen;
 import varmite.verity.environment.items.ModItems;
 
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 /*
  * Exception performing whole class analysis ignored.
  */
-@EventBusSubscriber(modid="verity", bus=EventBusSubscriber.Bus.GAME, value={Dist.CLIENT})
+@EventBusSubscriber(modid="verity", value={Dist.CLIENT})
 public class ModClientEvents {
     private static boolean hasPlayedIntro = false;
     private static Set<BlockPos> previousCenterBlocks = new HashSet();
@@ -74,15 +45,6 @@ public class ModClientEvents {
             if (((Boolean)VerityConfig.PLAY_VIDEO.get()).booleanValue()) {
                 event.setNewScreen((Screen)new IntroVideoScreen(event.getScreen()));
             }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && (Double)mc.options.gamma().get() > 0.0) {
-            mc.options.gamma().set(0.0);
-            mc.options.save();
         }
     }
 

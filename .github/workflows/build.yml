@@ -2,11 +2,11 @@ name: Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
+  workflow_dispatch:
 
-# 仅读取仓库内容，不写回（不发版；jar 仅作为 Actions 产物供下载）
 permissions:
   contents: read
 
@@ -21,17 +21,16 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build with Gradle
+      - name: Compile and assemble
         run: ./gradlew build --no-daemon
 
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: verity-mod
-          path: build/libs/*.jar
-          if-no-files-found: error
+      # No artifact upload on purpose: this repository is All Rights Reserved and
+      # does not distribute compiled jars. Build locally for personal play.

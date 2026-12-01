@@ -1,13 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.network.chat.Component
- *  net.neoforged.api.distmarker.Dist
- *  net.neoforged.api.distmarker.OnlyIn
- *  varmite.verity.client.audio.MicrophoneManager
- */
 package varmite.verity.client.audio;
 
 import java.util.ArrayList;

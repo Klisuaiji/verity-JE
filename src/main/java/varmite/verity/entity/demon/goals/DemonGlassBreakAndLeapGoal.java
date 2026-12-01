@@ -1,21 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.entity.ai.goal.Goal
- *  net.minecraft.world.entity.ai.goal.Goal$Flag
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.block.Blocks
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.phys.Vec3
- *  varmite.verity.entity.demon.goals.DemonGlassBreakAndLeapGoal
- *  varmite.verity.entity.demon.VerityDemonEntity
- *  varmite.verity.environment.sounds.ModSounds
- */
 package varmite.verity.entity.demon.goals;
 
 import java.util.EnumSet;

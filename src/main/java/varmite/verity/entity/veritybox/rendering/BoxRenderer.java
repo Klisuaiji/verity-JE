@@ -1,14 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.renderer.entity.EntityRendererProvider$Context
- *  software.bernie.geckolib.model.GeoModel
- *  software.bernie.geckolib.renderer.GeoEntityRenderer
- *  varmite.verity.entity.veritybox.rendering.BoxModel
- *  varmite.verity.entity.veritybox.rendering.BoxRenderer
- *  varmite.verity.entity.veritybox.BoxEntity
- */
 package varmite.verity.entity.veritybox.rendering;
 
 import net.minecraft.client.renderer.MultiBufferSource;

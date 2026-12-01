@@ -1,0 +1,37 @@
+name: Question
+description: Ask about usage, configuration, building or the porting process itself.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before asking, please read the README and check `config/verity-common.toml`
+        after one launch — most configuration questions are answered there.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Be specific. Include what you already tried.
+    validations:
+      required: true
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Installing / running the mod
+        - AI provider and API keys
+        - Voice input / text to speech
+        - Gameplay and commands
+        - Building from source
+        - Porting / code structure
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Versions, logs, screenshots — anything that helps answer precisely.
+    validations:
+      required: false

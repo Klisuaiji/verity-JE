@@ -1,19 +1,7 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.player.LocalPlayer
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.player.Player
- *  varmite.verity.entity.llm.AiAPI
- *  varmite.verity.entity.verity.VerityEntity
- *  varmite.verity.network.PlayTtsClientHandler
- *  varmite.verity.network.PlayTtsPayload
- */
 package varmite.verity.network;
 
 import net.minecraft.client.Minecraft;
+import varmite.verity.Verity;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -27,14 +15,14 @@ public class PlayTtsClientHandler {
         VerityEntity verityMob;
         LocalPlayer localPlayer = Minecraft.getInstance().player;
         if (localPlayer == null) {
-            System.out.println("[VERITY DEBUG] Client received payload, but localPlayer is null!");
+            Verity.LOGGER.info("[VERITY DEBUG] Client received payload, but localPlayer is null!");
             return;
         }
-        System.out.println("[VERITY DEBUG] Client successfully received TTS Payload: " + payload.text());
+        Verity.LOGGER.info("[VERITY DEBUG] Client successfully received TTS Payload: " + payload.text());
         Entity entity = localPlayer.level().getEntity(payload.entityId());
         VerityEntity verityEntity = verityMob = entity instanceof VerityEntity ? (v = (VerityEntity)entity) : null;
         if (verityMob == null) {
-            System.out.println("[VERITY DEBUG] Verity not found physically in world. Playing as 'Voice in Head'.");
+            Verity.LOGGER.info("[VERITY DEBUG] Verity not found physically in world. Playing as 'Voice in Head'.");
         }
         AiAPI.playTTS((String)payload.text(), (Player)localPlayer, (VerityEntity)verityMob);
     }

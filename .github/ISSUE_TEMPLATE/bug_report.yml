@@ -1,0 +1,82 @@
+name: Bug report
+description: Report a crash, a broken feature or anything that does not work as intended.
+title: "[Bug]: "
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve neoVerity. This project is a decompilation-based port,
+        so please include the **full log** — most issues come from wrong 1.12.2/1.20.1
+        leftovers that only show up as a stack trace.
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version / commit
+      description: The version in `gradle.properties` or the commit you built from.
+      placeholder: "6.1.0 / 1a2b3c4"
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: Where does it happen?
+      options:
+        - Single-player (client + integrated server)
+        - Dedicated server
+        - Multiplayer client
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected, what actually happened, and whether reproducible.
+      placeholder: |
+        Expected: ...
+        Actual: ...
+        Steps: 1. ... 2. ... 3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / crash report
+      description: |
+        Paste `logs/latest.log` (or the relevant part) and the crash report.
+        Long logs can be attached as a file instead of pasted.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Minecraft, NeoForge, GeckoLib, YACL versions, OS and Java.
+      placeholder: "MC 1.21.1 / NeoForge 21.1.265 / GeckoLib 4.8 / YACL 3.7 / Windows 11 / JDK 21"
+    validations:
+      required: true
+  - type: dropdown
+    id: ai-backend
+    attributes:
+      label: AI backend in use
+      options:
+        - OpenAI
+        - Groq
+        - OpenRouter
+        - Mistral
+        - Gemini
+        - Ollama (local)
+        - Not configured / not relevant
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues before opening this report.
+          required: true
+        - label: I understand this repository is All Rights Reserved and cannot redistribute builds.
+          required: true

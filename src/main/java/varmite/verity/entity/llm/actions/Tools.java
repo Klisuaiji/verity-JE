@@ -55,7 +55,6 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.language.IModInfo;
 import varmite.verity.entity.llm.LLMUtility;
 import varmite.verity.entity.llm.store.memory.VerityMemoryManager;
-import varmite.verity.entity.VerityState;
 import varmite.verity.entity.demon.VerityDemonEntity;
 import varmite.verity.entity.verity.VerityEntity;
 import varmite.verity.environment.items.ModItems;
@@ -67,12 +66,29 @@ import varmite.verity.types.Ores;
 
 public class Tools {
     private static final double ENTITY_RADIUS = 32.0;
+    /** Upper bound for any registry dump returned to the model. */
+    private static final int MAX_LISTED_IDS = 200;
 
     public ServerPlayer player;
     public MinecraftServer server;
     public ServerLevel level;
 
+    /** @return the live Verity entity, or {@code null} when it is not in the world. */
+    private static VerityEntity verity() {
+        return ModEvents.getVerity();
+    }
+
+    /**
+     * Runs {@code task} on the server thread and waits for its result.
+     *
+     * <p>langchain4j invokes {@code @Tool} methods from the inference thread, but every
+     * world access below must happen on the server thread. Running directly when already
+     * on that thread avoids the self-deadlock of {@code future.join()}.
+     */
     private <T> T serverCall(Supplier<T> task) {
+        if (this.server.isSameThread()) {
+            return task.get();
+        }
         CompletableFuture<T> future = new CompletableFuture<>();
         this.server.execute(() -> {
             try {
@@ -87,7 +103,7 @@ public class Tools {
     // ------------------------------------------------------------------ karma
 
     @Tool("Get the current karma")
-    Float get_kerma() {
+    Float get_karma() {
         return this.serverCall(() -> {
             WorldSpawnData dataInstance = WorldSpawnData.get(this.level);
             return Float.valueOf(dataInstance.verityKarma);
@@ -126,10 +142,10 @@ public class Tools {
             if (!VerityEntity.VALID_VARIANTS.contains(expression)) {
                 return "Invalid expression";
             }
-            if (VerityState.verityEntity == null) {
+            if (verity() == null) {
                 return "I am not in the world right now.";
             }
-            VerityState.verityEntity.setVariant(expression);
+            verity().setVariant(expression);
             return "Expression changed";
         });
     }
@@ -249,10 +265,10 @@ public class Tools {
     @Tool("Get the distance between you and the player")
     float get_distance() {
         return this.serverCall(() -> {
-            if (VerityState.verityEntity == null) {
+            if (verity() == null) {
                 return Float.valueOf(-1.0f);
             }
-            return Float.valueOf(this.player.distanceTo((Entity) VerityState.verityEntity));
+            return Float.valueOf(this.player.distanceTo((Entity) verity()));
         }).floatValue();
     }
 
@@ -295,8 +311,16 @@ public class Tools {
                     sounds.add(loc.toString());
                 }
             });
-            return sounds;
+            return cap(sounds);
         });
+    }
+
+    /**
+     * Registry dumps are thousands of entries; feeding all of them to the model would
+     * burn the whole context window, so only a bounded slice is returned.
+     */
+    private static List<String> cap(List<String> values) {
+        return values.size() <= MAX_LISTED_IDS ? values : values.subList(0, MAX_LISTED_IDS);
     }
 
     @Tool("Play a sound using a sound ID")
@@ -307,10 +331,10 @@ public class Tools {
                 return "Error: That sound does not exist or I am not in the world.";
             }
             SoundEvent sound = BuiltInRegistries.SOUND_EVENT.get(soundLoc);
-            if (sound != null && VerityState.verityEntity != null) {
+            if (sound != null && verity() != null) {
                 ModTriggers.PLAY_SOUND_TRIGGER.get().trigger(this.player);
                 this.level.playSound(
-                        null, VerityState.verityEntity.blockPosition(), sound, SoundSource.NEUTRAL, 1.0f, 1.0f);
+                        null, verity().blockPosition(), sound, SoundSource.NEUTRAL, 1.0f, 1.0f);
                 return "Successfully played the sound.";
             }
             return "Error: That sound does not exist or I am not in the world.";
@@ -320,10 +344,10 @@ public class Tools {
     @Tool("Play your favorite song")
     String play_favorite_song() {
         return this.serverCall(() -> {
-            if (VerityState.verityEntity != null) {
+            if (verity() != null) {
                 this.level.playSound(
                         null,
-                        VerityState.verityEntity.blockPosition(),
+                        verity().blockPosition(),
                         ModSounds.VERITY_DISC_SOUND.get(),
                         SoundSource.VOICE,
                         1.0f,
@@ -364,7 +388,9 @@ public class Tools {
                     items.append(loc).append("\n");
                 }
             });
-            return items.toString();
+            return items.length() > MAX_LISTED_IDS * 30
+                    ? "Too many items match '" + prefix + "'; be more specific."
+                    : items.toString();
         });
     }
 
@@ -378,17 +404,16 @@ public class Tools {
     @Tool("Teleport to the player (by returning to their inventory)")
     String teleport_to_player() {
         return this.serverCall(() -> {
-            if (VerityState.verityEntity == null || VerityState.verityEntity.isRemoved()) {
+            if (verity() == null || verity().isRemoved()) {
                 return "No Verity found,";
             }
             ItemStack retStack = new ItemStack((ItemLike) ModItems.VERITY_ITEM.get());
             CompoundTag retTag = new CompoundTag();
-            retTag.putString("VerityVariant", VerityState.verityEntity.getVariant());
+            retTag.putString("VerityVariant", verity().getVariant());
             retStack.set(DataComponents.CUSTOM_DATA, CustomData.of(retTag));
             this.player.getInventory().add(retStack);
-            VerityState.verityEntity.discard();
-            VerityState.verityEntity = null;
-            VerityState.hasSpawned = false;
+            verity().discard();
+            ModEvents.setVerity(null);
             return "Now in player's inventory";
         });
     }
@@ -396,7 +421,7 @@ public class Tools {
     @Tool("Start following / moving to the player")
     String start_following() {
         return this.serverCall(() -> {
-            VerityState.followPlayer = true;
+            ModEvents.followPlayer = true;
             return "started following";
         });
     }
@@ -404,7 +429,7 @@ public class Tools {
     @Tool("Stop following / moving to the player")
     String stop_following() {
         return this.serverCall(() -> {
-            VerityState.followPlayer = false;
+            ModEvents.followPlayer = false;
             return "stopped following";
         });
     }
@@ -488,7 +513,7 @@ public class Tools {
 
     @Tool("Get the currently installed mods")
     List<String> get_player_mods() {
-        return this.serverCall(() -> ModList.get().getMods().stream().map(IModInfo::getModId).toList());
+        return this.serverCall(() -> cap(ModList.get().getMods().stream().map(IModInfo::getModId).toList()));
     }
 
     // ------------------------------------------------------------ transforms
@@ -497,11 +522,11 @@ public class Tools {
     String transform_next_day() {
         return this.serverCall(() -> {
             if (this.level.getDifficulty() != Difficulty.PEACEFUL) {
-                VerityState.transformFollowingDay = true;
-                VerityState.timeWillSpawn = this.level.getDayTime() / 24000L + 1L;
+                ModEvents.transformFollowingDay = true;
+                ModEvents.timeWillSpawn = this.level.getDayTime() / 24000L + 1L;
                 return "Successful";
             }
-            VerityState.transformFollowingDay = false;
+            ModEvents.transformFollowingDay = false;
             return "Failed, difficulty is currently peaceful";
         });
     }
@@ -509,11 +534,11 @@ public class Tools {
     @Tool("Forgive the player")
     String forgive() {
         return this.serverCall(() -> {
-            if (!VerityState.transformFollowingDay) {
+            if (!ModEvents.transformFollowingDay) {
                 return "Failed, entity is not transforming";
             }
-            VerityState.transformFollowingDay = false;
-            VerityState.timeWillSpawn = 0L;
+            ModEvents.transformFollowingDay = false;
+            ModEvents.timeWillSpawn = 0L;
             return "Player forgiven";
         });
     }
@@ -560,7 +585,7 @@ public class Tools {
     }
 
     @Tool("Get all of the available permanent memory keys")
-    String get_all_memory_key(String key) {
+    String get_all_memory_keys() {
         return this.serverCall(() -> VerityMemoryManager.get().getAllKeys().toString());
     }
 }

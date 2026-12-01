@@ -1,18 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.blaze3d.vertex.VertexConsumer
- *  net.minecraft.client.renderer.MultiBufferSource
- *  net.minecraft.client.renderer.RenderType
- *  net.minecraft.client.renderer.texture.OverlayTexture
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.util.Mth
- *  org.joml.Matrix3f
- *  org.joml.Matrix4f
- *  varmite.verity.entity.utils.SphereMesh
- */
 package varmite.verity.entity.utils;
 
 import com.mojang.blaze3d.vertex.PoseStack;

@@ -1,18 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.multiplayer.ClientLevel
- *  net.minecraft.util.Mth
- *  net.minecraft.world.level.Level
- *  net.neoforged.api.distmarker.Dist
- *  net.neoforged.neoforge.client.event.ViewportEvent$ComputeFogColor
- *  net.neoforged.neoforge.client.event.ViewportEvent$RenderFog
- *  net.neoforged.bus.api.SubscribeEvent
- *  net.neoforged.fml.common.EventBusSubscriber
- *  varmite.verity.event.VerityVisuals
- */
 package varmite.verity.event;
 import net.neoforged.fml.common.EventBusSubscriber;
 
@@ -25,7 +10,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 
-@EventBusSubscriber(modid="verity", bus=EventBusSubscriber.Bus.GAME, value={Dist.CLIENT})
+@EventBusSubscriber(modid="verity", value={Dist.CLIENT})
 public class VerityVisuals {
     @SubscribeEvent
     public static void onComputeFogColor(ViewportEvent.ComputeFogColor event) {

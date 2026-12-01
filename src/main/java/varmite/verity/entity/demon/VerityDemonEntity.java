@@ -1,73 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  javax.annotation.Nullable
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.core.Position
- *  net.minecraft.core.particles.DustParticleOptions
- *  net.minecraft.core.particles.ParticleOptions
- *  net.minecraft.network.protocol.Packet
- *  net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket
- *  net.minecraft.network.syncher.EntityDataAccessor
- *  net.minecraft.network.syncher.EntityDataSerializer
- *  net.minecraft.network.syncher.EntityDataSerializers
- *  net.minecraft.network.syncher.SynchedEntityData
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.sounds.SoundEvents
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.tags.BlockTags
- *  net.minecraft.tags.FluidTags
- *  net.minecraft.world.damagesource.DamageSource
- *  net.minecraft.world.damagesource.DamageTypes
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.EntityDimensions
- *  net.minecraft.world.entity.EntityType
- *  net.minecraft.world.entity.EquipmentSlot
- *  net.minecraft.world.entity.HumanoidArm
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.entity.Mob
- *  net.minecraft.world.entity.PathfinderMob
- *  net.minecraft.world.entity.Pose
- *  net.minecraft.world.entity.ai.attributes.AttributeSupplier$Builder
- *  net.minecraft.world.entity.ai.attributes.Attributes
- *  net.minecraft.world.entity.ai.goal.Goal
- *  net.minecraft.world.entity.ai.goal.LookAtPlayerGoal
- *  net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal
- *  net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal
- *  net.minecraft.world.entity.ai.navigation.PathNavigation
- *  net.minecraft.world.entity.monster.Enemy
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.level.ChunkPos
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.block.Blocks
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.material.FluidState
- *  net.minecraft.world.level.pathfinder.PathType
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.Vec3
- *  org.jetbrains.annotations.NotNull
- *  software.bernie.geckolib.animatable.GeoEntity
- *  software.bernie.geckolib.animatable.GeoAnimatable
- *  software.bernie.geckolib.animatable.instance.AnimatableInstanceCache
- *  software.bernie.geckolib.animation.AnimatableManager$ControllerRegistrar
- *  software.bernie.geckolib.animation.AnimationController
- *  software.bernie.geckolib.animation.RawAnimation
- *  software.bernie.geckolib.animation.PlayState
- *  software.bernie.geckolib.util.GeckoLibUtil
- *  varmite.verity.client.sound.ClientSoundHandler
- *  varmite.verity.entity.demon.goals.DemonAttackGoal
- *  varmite.verity.entity.demon.goals.DemonBreakDoorGoal
- *  varmite.verity.entity.demon.goals.DemonGlassBreakAndLeapGoal
- *  varmite.verity.entity.demon.goals.DemonStareAndBreakGoal
- *  varmite.verity.entity.demon.goals.DemonWindowStalkGoal
- *  varmite.verity.entity.demon.pathfinding.DemonPathNavigation
- *  varmite.verity.entity.demon.VerityDemonEntity
- */
 package varmite.verity.entity.demon;
 
 import java.util.Collections;
@@ -379,7 +309,7 @@ Enemy {
                     serverPlayer.level().playSound((Player)null, this.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 1.5f, 1.0f);
                     serverPlayer.connection.send((Packet)new ClientboundSetEntityMotionPacket((Entity)serverPlayer));
                 }
-                this.getGrabbedEntity().hurt(this.getGrabbedEntity().damageSources().fall(), 5.0f);
+                grabbed.hurt(grabbed.damageSources().fall(), 5.0f);
                 this.entityData.set(IS_GRABBING, false);
                 this.entityData.set(GRABBED_ENTITY_ID, 0);
             }
@@ -564,6 +494,21 @@ Enemy {
         controllers.add(new AnimationController[]{actionController});
     }
 
+    /**
+     * Releases the forced chunk. Without this the chunk the demon last occupied stayed
+     * force-loaded forever after it died, which leaked memory and kept spawns ticking
+     * in an empty area.
+     */
+    @Override
+    public void onRemovedFromLevel() {
+        if (!this.level().isClientSide() && this.lastForcedChunk != null) {
+            ((ServerLevel) this.level()).setChunkForced(this.lastForcedChunk.x, this.lastForcedChunk.z, false);
+            this.lastForcedChunk = null;
+        }
+        super.onRemovedFromLevel();
+    }
+
+    @Override
     public boolean canStandOnFluid(FluidState fluidState) {
         return fluidState.is(FluidTags.WATER);
     }

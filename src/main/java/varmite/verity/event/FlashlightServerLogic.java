@@ -1,34 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Position
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.ClipContext
- *  net.minecraft.world.level.ClipContext$Block
- *  net.minecraft.world.level.ClipContext$Fluid
- *  net.minecraft.world.level.block.Block
- *  net.minecraft.world.level.block.Blocks
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.properties.BlockStateProperties
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.minecraft.world.phys.BlockHitResult
- *  net.minecraft.world.phys.HitResult$Type
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.event.TickEvent$Phase
- *  net.neoforged.neoforge.event.tick.ServerTickEvent
- *  net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedOutEvent
- *  net.neoforged.bus.api.SubscribeEvent
- *  net.neoforged.fml.common.EventBusSubscriber
- *  varmite.verity.environment.block.ModBlocks
- *  varmite.verity.event.FlashlightServerLogic
- *  varmite.verity.environment.items.ModItems
- */
 package varmite.verity.event;
 import net.neoforged.fml.common.EventBusSubscriber;
 
@@ -65,7 +34,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /*
  * Exception performing whole class analysis ignored.
  */
-@EventBusSubscriber(modid="verity", bus=EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid="verity")
 public class FlashlightServerLogic {
     private static final int LIGHT_UPDATE_FLAGS = 18;
     private static final Map<UUID, Set<BlockPos>> activeLights = new HashMap<UUID, Set<BlockPos>>();

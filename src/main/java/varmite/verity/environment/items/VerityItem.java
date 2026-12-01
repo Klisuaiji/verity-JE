@@ -1,42 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Vec3i
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.network.chat.Component
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundEvents
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.tags.DamageTypeTags
- *  net.minecraft.world.damagesource.DamageSource
- *  net.minecraft.world.damagesource.DamageTypes
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.EntityType
- *  net.minecraft.world.entity.item.ItemEntity
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.Item$Properties
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.level.ItemLike
- *  net.minecraft.world.level.Level
- *  net.neoforged.neoforge.client.extensions.common.IClientItemExtensions
- *  net.neoforged.neoforge.network.PacketDistributor
- *  varmite.verity.VerityConfig
- *  varmite.verity.entity.ModEntities
- *  varmite.verity.entity.verity.VerityEntity
- *  varmite.verity.event.ModEvents
- *  varmite.verity.event.WorldSpawnData
- *  varmite.verity.environment.items.ModItems
- *  varmite.verity.environment.items.VerityItem
- *  varmite.verity.network.ModNetwork
- *  varmite.verity.network.PlayTtsPayload
- *  varmite.verity.environment.sounds.ModSounds
- */
 package varmite.verity.environment.items;
 
 import java.util.function.Consumer;
@@ -72,7 +33,6 @@ import varmite.verity.VerityConfig;
 import varmite.verity.entity.ModEntities;
 import varmite.verity.entity.verity.VerityEntity;
 import varmite.verity.event.ModEvents;
-import varmite.verity.event.WorldSpawnData;
 import varmite.verity.environment.items.ModItems;
 import varmite.verity.environment.items.client.VerityItemRenderer;
 import varmite.verity.network.PlayTtsPayload;
@@ -80,25 +40,9 @@ import varmite.verity.environment.sounds.ModSounds;
 
 public class VerityItem
 extends Item {
-    private Player karmaPlayer;
-    public static WorldSpawnData data;
 
     public VerityItem(Item.Properties properties) {
-        // 6.1 只把 Verity 当作最大堆叠 1 的普通物品（原版 properties.m_41487_(1)），并非食物。
         super(properties.stacksTo(1));
-    }
-
-    public boolean isDamageable(ItemStack stack) {
-        return super.isDamageable(stack);
-    }
-
-    public int getMaxStackSize(ItemStack stack) {
-        return 1;
-    }
-
-    public boolean onDroppedByPlayer(ItemStack item, Player player) {
-        this.karmaPlayer = player;
-        return super.onDroppedByPlayer(item, player);
     }
 
     public Component getName(ItemStack stack) {
@@ -159,7 +103,7 @@ extends Item {
         consumer.accept(new IClientItemExtensions() {
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                return new VerityItemRenderer();
+                return VerityItemRenderer.get();
             }
         });
     }
@@ -179,7 +123,6 @@ extends Item {
                     spawnedEntity.level().playSound(null, safePos, (SoundEvent)ModSounds.BONE_0.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
                     PacketDistributor.sendToPlayersTrackingEntityAndSelf(spawnedEntity, new PlayTtsPayload(spawnedEntity.getId(), "DO NOT DO THAT!"));
                     serverLevel.getServer().execute(() -> ModEvents.updateAndSyncKarma((ServerLevel)serverLevel, (float)-1.0f));
-                    data = WorldSpawnData.get((ServerLevel)serverLevel);
                     serverLevel.playSound(null, spawnedEntity.blockPosition(), SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS, 1.0f, 0.8f);
                     if (((Boolean)VerityConfig.IMMERSIVE_MODE.get()).booleanValue()) {
                         return;
@@ -199,7 +142,6 @@ extends Item {
                     p.sendSystemMessage((Component)Component.translatable("verity.msg.explode_chat", VerityConfig.VERITY_CUSTOM_NAME.get()));
                     PacketDistributor.sendToPlayer(p, new PlayTtsPayload(p.getId(), "Ayo chat why u let me explode"));
                     serverLevel.getServer().execute(() -> ModEvents.updateAndSyncKarma(serverLevel, -1.0f));
-                    data = WorldSpawnData.get(serverLevel);
                     serverLevel.playSound(null, p.blockPosition(), SoundEvents.GHAST_SCREAM, SoundSource.PLAYERS, 1.0f, 1.3f);
                 }
             }
@@ -214,10 +156,7 @@ extends Item {
                 p.sendSystemMessage((Component)Component.translatable("verity.msg.dont_do_that", VerityConfig.VERITY_CUSTOM_NAME.get()));
                 PacketDistributor.sendToPlayer(p, new PlayTtsPayload(p.getId(), "DO NOT DO THAT!"));
                 serverLevel.getServer().execute(() -> ModEvents.updateAndSyncKarma(serverLevel, -1.0f));
-                data = WorldSpawnData.get(serverLevel);
                 serverLevel.playSound(null, p.blockPosition(), (SoundEvent)ModSounds.BONE_0.get(), SoundSource.PLAYERS, 1.0f, 0.8f);
-            } else {
-                System.out.println("[VERITY DEBUG] Cactus destruction fired, but couldn't find a valid ServerPlayer nearby.");
             }
         }
         super.onDestroyed(itemEntity, damageSource);

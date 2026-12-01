@@ -1,16 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.renderer.block.model.BakedQuad
- *  net.minecraft.client.resources.model.BakedModel
- *  net.minecraft.core.Direction
- *  net.minecraft.util.RandomSource
- *  net.minecraft.world.level.block.state.BlockState
- *  net.neoforged.neoforge.client.model.BakedModelWrapper
- *  org.jetbrains.annotations.Nullable
- *  varmite.verity.environment.items.UnshadedBakedModel
- */
 package varmite.verity.environment.items;
 
 import java.util.ArrayList;

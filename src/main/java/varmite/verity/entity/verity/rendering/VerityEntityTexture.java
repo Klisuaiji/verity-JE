@@ -1,15 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.platform.NativeImage
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.renderer.texture.AbstractTexture
- *  net.minecraft.client.renderer.texture.DynamicTexture
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.server.packs.resources.Resource
- *  varmite.verity.entity.verity.rendering.VerityEntityTexture
- */
 package varmite.verity.entity.verity.rendering;
 
 import com.mojang.blaze3d.platform.NativeImage;

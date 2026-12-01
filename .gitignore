@@ -3,7 +3,7 @@
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
-# NeoForge / ModDev
+# ModDevGradle / NeoForge run directories
 run/
 runs/
 .neoforge/
@@ -24,22 +24,8 @@ out/
 .DS_Store
 Thumbs.db
 
-# Logs / temp
+# Logs and local scratch files
 *.log
-.dltest/
-
-# Compiled class files (decompiler leftovers)
 *.class
-
-# Porting tools (local utilities, not mod source)
+_backup_*/
 tools/
-build/
-.gradle/
-run/
-*.log
-_backup_*/
-build/
-.gradle/
-run/
-*.log
-_backup_*/

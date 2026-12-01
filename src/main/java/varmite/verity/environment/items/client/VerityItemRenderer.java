@@ -1,21 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.vertex.PoseStack
- *  com.mojang.math.Axis
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer
- *  net.minecraft.client.renderer.MultiBufferSource
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.util.Mth
- *  net.minecraft.world.item.ItemDisplayContext
- *  net.minecraft.world.item.ItemStack
- *  varmite.verity.VerityConfig
- *  varmite.verity.entity.utils.SphereMesh
- *  varmite.verity.environment.items.VerityVariants
- *  varmite.verity.environment.items.client.VerityItemRenderer
- */
 package varmite.verity.environment.items.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -33,6 +15,20 @@ import varmite.verity.environment.items.VerityVariants;
 
 public class VerityItemRenderer
 extends BlockEntityWithoutLevelRenderer {
+    /**
+     * The BEWLR is requested on every frame; language model sessions used to allocate a
+     * fresh renderer (and a fresh {@code EntityModels} lookup) each time. One shared
+     * instance is enough because the renderer is stateless.
+     */
+    private static VerityItemRenderer instance;
+
+    public static VerityItemRenderer get() {
+        if (instance == null) {
+            instance = new VerityItemRenderer();
+        }
+        return instance;
+    }
+
     public VerityItemRenderer() {
         super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
     }

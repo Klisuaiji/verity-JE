@@ -1,162 +1,24 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.google.gson.JsonArray
- *  com.google.gson.JsonElement
- *  com.google.gson.JsonObject
- *  com.google.gson.JsonParser
- *  com.mojang.brigadier.CommandDispatcher
- *  com.mojang.datafixers.util.Pair
- *  net.minecraft.ChatFormatting
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.core.Holder
- *  net.minecraft.core.HolderSet
- *  net.minecraft.core.HolderSet$Direct
- *  net.minecraft.core.HolderSet$Named
- *  net.minecraft.core.Registry
- *  net.minecraft.core.Vec3i
- *  net.minecraft.core.particles.ParticleOptions
- *  net.minecraft.core.particles.ParticleTypes
- *  net.minecraft.core.registries.BuiltInRegistries
- *  net.minecraft.core.registries.Registries
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.network.chat.ClickEvent
- *  net.minecraft.network.chat.ClickEvent$Action
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.chat.MutableComponent
- *  net.minecraft.network.chat.Style
- *  net.minecraft.network.protocol.Packet
- *  net.minecraft.network.protocol.game.ClientboundStopSoundPacket
- *  net.minecraft.resources.ResourceKey
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.server.MinecraftServer
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundEvents
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.tags.BlockTags
- *  net.minecraft.tags.DamageTypeTags
- *  net.minecraft.tags.StructureTags
- *  net.minecraft.util.Mth
- *  net.minecraft.world.Difficulty
- *  net.minecraft.world.InteractionHand
- *  net.minecraft.world.InteractionResult
- *  net.minecraft.world.damagesource.DamageTypes
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.EntityType
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.entity.MobSpawnType
- *  net.minecraft.world.entity.animal.Chicken
- *  net.minecraft.world.entity.animal.Cow
- *  net.minecraft.world.entity.animal.Pig
- *  net.minecraft.world.entity.animal.Sheep
- *  net.minecraft.world.entity.item.ItemEntity
- *  net.minecraft.world.entity.npc.Villager
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.entity.player.Player$BedSleepingProblem
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.item.Items
- *  net.minecraft.world.level.ClipContext
- *  net.minecraft.world.level.ClipContext$Block
- *  net.minecraft.world.level.ClipContext$Fluid
- *  net.minecraft.world.level.ItemLike
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.biome.Biome
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.levelgen.Heightmap$Types
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.BlockHitResult
- *  net.minecraft.world.phys.HitResult$Type
- *  net.minecraft.world.phys.Vec3
- *  net.neoforged.neoforge.capabilities.ICapabilityProvider
- *  net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
- *  net.neoforged.neoforge.event.AttachCapabilitiesEvent
- *  net.neoforged.neoforge.event.RegisterCommandsEvent
- *  net.neoforged.neoforge.event.ServerChatEvent
- *  net.neoforged.neoforge.event.TickEvent$Phase
- *  net.neoforged.neoforge.event.tick.ServerTickEvent
- *  net.neoforged.neoforge.event.entity.EntityJoinLevelEvent
- *  net.neoforged.neoforge.event.entity.item.ItemExpireEvent
- *  net.neoforged.neoforge.event.entity.living.LivingDamageEvent
- *  net.neoforged.neoforge.event.entity.living.LivingDeathEvent
- *  net.neoforged.neoforge.event.entity.living.LivingDropsEvent
- *  net.neoforged.neoforge.event.entity.player.PlayerEvent$Clone
- *  net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerLoggedInEvent
- *  net.neoforged.neoforge.event.entity.player.PlayerEvent$PlayerRespawnEvent
- *  net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$EntityInteract
- *  net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock
- *  net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickItem
- *  net.neoforged.neoforge.event.entity.player.PlayerSleepInBedEvent
- *  net.neoforged.bus.api.SubscribeEvent
- *  net.neoforged.fml.ModList
- *  net.neoforged.fml.common.EventBusSubscriber
- *  net.neoforged.neoforgespi.language.IModInfo
- *  net.neoforged.neoforge.network.PacketDistributor
- *  net.neoforged.neoforge.registries.NeoForgeRegistries
- *  varmite.verity.VerityConfig
- *  varmite.verity.command.ChangeKarmaCommand
- *  varmite.verity.command.RecoverVerityCommand
- *  varmite.verity.entity.llm.AiAPI
- *  varmite.verity.entity.ModEntities
- *  varmite.verity.entity.veritybox.BoxEntity
- *  varmite.verity.entity.demon.VerityDemonEntity
- *  varmite.verity.entity.verity.VerityEntity
- *  varmite.verity.event.ModEvents
- *  varmite.verity.event.ModEvents$ScheduledTask
- *  varmite.verity.event.WorldSpawnData
- *  varmite.verity.client.gui.PlayerKarma
- *  varmite.verity.client.gui.PlayerKarmaProvider
- *  varmite.verity.environment.items.ModItems
- *  varmite.verity.network.KarmaSyncS2CPacket
- *  varmite.verity.network.ModMessages
- *  varmite.verity.network.ModNetwork
- *  varmite.verity.network.PlayTtsPayload
- *  varmite.verity.environment.sounds.ModSounds
- *  varmite.verity.triggers.ModTriggers
- */
 package varmite.verity.event;
-import net.neoforged.fml.common.EventBusSubscriber;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -164,20 +26,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.StructureTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Pig;
@@ -188,169 +46,419 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
-
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.item.ItemExpireEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforgespi.language.IModInfo;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import varmite.verity.Verity;
 import varmite.verity.VerityConfig;
 import varmite.verity.command.ChangeKarmaCommand;
 import varmite.verity.command.RecoverVerityCommand;
 import varmite.verity.command.VerityFaceCommand;
-import varmite.verity.entity.llm.AiManager;
 import varmite.verity.entity.ModEntities;
-import varmite.verity.entity.veritybox.BoxEntity;
 import varmite.verity.entity.demon.VerityDemonEntity;
+import varmite.verity.entity.llm.AiManager;
+import varmite.verity.entity.llm.store.chat.ChatMemoryManager;
+import varmite.verity.entity.llm.store.memory.VerityMemoryManager;
 import varmite.verity.entity.verity.VerityEntity;
-import varmite.verity.event.ModEvents;
-import varmite.verity.event.WorldSpawnData;
-import varmite.verity.client.gui.PlayerKarma;
+import varmite.verity.entity.veritybox.BoxEntity;
 import varmite.verity.environment.items.ModItems;
+import varmite.verity.environment.sounds.ModSounds;
 import varmite.verity.network.KarmaSyncS2CPacket;
 import varmite.verity.network.PlayTtsPayload;
-import varmite.verity.environment.sounds.ModSounds;
 import varmite.verity.triggers.ModTriggers;
 
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-/*
- * Exception performing whole class analysis ignored.
+/**
+ * All gameplay-side (GAME bus) event handlers of the mod.
+ *
+ * <p>Besides the event plumbing this class owns the few pieces of global state the
+ * original design keeps in static fields:
+ *
+ * <ul>
+ *   <li>{@link #hasSpawned} / {@link #verityEntity} — the one Verity instance the story
+ *       follows. This is a single-player-first design; null checks are mandatory because
+ *       the field may briefly point at a removed entity.</li>
+ *   <li>{@link #timeWillSpawn} / {@link #transformFollowingDay} — the "turn into the
+ *       demon on the next day" contract driven by the AI tools.</li>
+ *   <li>Karma, mirrored into {@link WorldSpawnData} (persistent) and pushed to every
+ *       client as {@link KarmaSyncS2CPacket}.</li>
+ * </ul>
  */
-@EventBusSubscriber(modid="verity")
+@EventBusSubscriber(modid = Verity.MOD_ID)
 public class ModEvents {
+    /** Lowest reachable karma (hostile). */
+    public static final float KARMA_MIN = 0.0F;
+    /** Highest reachable karma (friendly). */
+    public static final float KARMA_MAX = 20.0F;
+    /** Karma below this counts as "bad" for the disposition prompt and advancements. */
+    public static final float KARMA_BAD = 7.0F;
+    /** Karma above this counts as "good". */
+    public static final float KARMA_GOOD = 14.0F;
+
+    /** True once a Verity entity has entered the world. */
     public static boolean hasSpawned = false;
+    /** Day the "transform next day" promise resolves on. */
     public static long timeWillSpawn;
-    static double ENTITY_RADIUS;
-    static VerityEntity verityEntity;
-    private static final Map<UUID, Long> HURT_COOLDOWN;
+    /** The Verity instance the story currently follows (nullable, never trusted blindly). */
+    public static VerityEntity verityEntity;
+    /** Set when the player asked Verity (through the AI tools) to transform next day. */
     public static boolean transformFollowingDay;
-    public static boolean followPlayer;
-    private static int idleChatTimer;
-    private static int lonelinessTimer;
+    /** Mirrors the "start_following"/"stop_following" AI tools; the follow goal reads it. */
+    public static boolean followPlayer = true;
+    /** Set while a demon is in the world; the AI prompt uses it for the "one word" mode. */
     public static boolean isMonstrous;
-    private static final List<ScheduledTask> PENDING_TASKS;
-    private static final List<ScheduledTask> ACTIVE_TASKS;
 
+    private static int idleChatTimer = 3600;
+    private static int lonelinessTimer = 3000;
+    /** Last day the "survived three days" advancement was checked for. */
+    private static long lastCheckedDay = -1L;
+
+    /** Cooldown (in game ticks) per Verity UUID for the "it burns" reaction. */
+    private static final Map<UUID, Long> HURT_COOLDOWN = new HashMap<>();
+    private static final List<ScheduledTask> PENDING_TASKS = Collections.synchronizedList(new ArrayList<>());
+    private static final List<ScheduledTask> ACTIVE_TASKS = new ArrayList<>();
+
+    // ------------------------------------------------------------------ helpers
+
+    /** @return the tracked Verity instance, or {@code null} when it is gone/unloaded. */
+    public static VerityEntity getVerity() {
+        if (verityEntity != null && (verityEntity.isRemoved() || verityEntity.level().isClientSide())) {
+            return null;
+        }
+        return verityEntity;
+    }
+
+    public static void setVerity(VerityEntity verity) {
+        verityEntity = verity;
+        hasSpawned = verity != null;
+    }
+
+    /** @return true while the demon form is actually present (used to gate the kill switches). */
+    public static boolean isHostile() {
+        return isMonstrous && hasSpawned;
+    }
+
+    /** Clamps a karma value into the valid range. */
+    public static float clampKarma(float value) {
+        return Mth.clamp(value, KARMA_MIN, KARMA_MAX);
+    }
+
+    /**
+     * Adds {@code amount} to the world karma and mirrors the new value to every player.
+     * Always call this from the server thread.
+     */
     public static void updateAndSyncKarma(ServerLevel level, float amount) {
-        WorldSpawnData data = WorldSpawnData.get((ServerLevel)level);
-        data.verityKarma += amount;
-        data.verityKarma = Mth.clamp(data.verityKarma, 0.0f, 20.0f);
+        WorldSpawnData data = WorldSpawnData.get(level);
+        data.verityKarma = clampKarma(data.verityKarma + amount);
         data.setDirty();
-        for (ServerPlayer player : level.players()) {
-            PacketDistributor.sendToPlayer(player, new KarmaSyncS2CPacket((int)data.verityKarma));
+        syncKarma(level, data);
+        triggerKarmaChange(level);
+    }
+
+    /** Fires the {@code karmachange} advancement for every player in the level. */
+    private static void triggerKarmaChange(ServerLevel level) {
+        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+            ModTriggers.KARMA_CHANGE_TRIGGER.get().trigger(player);
         }
     }
 
+    /** Overwrites the world karma and mirrors the new value to every player. */
     public static void setAndSyncKarma(ServerLevel level, float amount) {
-        WorldSpawnData data = WorldSpawnData.get((ServerLevel)level);
-        data.verityKarma = amount;
-        data.verityKarma = Mth.clamp(data.verityKarma, 0.0f, 20.0f);
+        WorldSpawnData data = WorldSpawnData.get(level);
+        data.verityKarma = clampKarma(amount);
         data.setDirty();
-        for (ServerPlayer player : level.players()) {
-            PacketDistributor.sendToPlayer(player, new KarmaSyncS2CPacket((int)data.verityKarma));
+        syncKarma(level, data);
+        triggerKarmaChange(level);
+    }
+
+    private static void syncKarma(ServerLevel level, WorldSpawnData data) {
+        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+            PacketDistributor.sendToPlayer(player, new KarmaSyncS2CPacket((int) data.verityKarma));
         }
     }
 
+    /** Runs {@code action} on a later server tick. Safe to call from any thread. */
+    public static void schedule(Runnable action, int delayInTicks) {
+        PENDING_TASKS.add(new ScheduledTask(action, delayInTicks));
+    }
+
+    /**
+     * Items Verity refuses to conjure. Anything gated by progression would turn the
+     * dialogue-driven item drops into a cheat, so the list is explicit instead of a tag.
+     */
     public static boolean canDropItem(Item item) {
-        return item != Items.DIAMOND && item != Items.DIAMOND_AXE && item != Items.DIAMOND_PICKAXE && item != Items.DIAMOND_SWORD && item != Items.DIAMOND_SHOVEL && item != Items.DIAMOND_HOE && item != Items.DIAMOND_HELMET && item != Items.DIAMOND_CHESTPLATE && item != Items.DIAMOND_LEGGINGS && item != Items.DIAMOND_BOOTS && item != Items.DIAMOND_BLOCK && item != Items.DIAMOND_HORSE_ARMOR && item != Items.DIAMOND_ORE && item != Items.NETHERITE_INGOT && item != Items.NETHERITE_AXE && item != Items.NETHERITE_PICKAXE && item != Items.NETHERITE_SWORD && item != Items.NETHERITE_SHOVEL && item != Items.NETHERITE_HOE && item != Items.NETHERITE_HELMET && item != Items.NETHERITE_CHESTPLATE && item != Items.NETHERITE_LEGGINGS && item != Items.NETHERITE_BOOTS && item != Items.NETHERITE_BLOCK && item != Items.ANCIENT_DEBRIS && item != Items.NETHERITE_SCRAP && item != Items.ENDER_EYE && item != Items.END_PORTAL_FRAME && item != Items.BLAZE_ROD && item != Items.ELYTRA && item != Items.NETHER_STAR && item != Items.BEACON && item != Items.COMMAND_BLOCK && item != Items.CHAIN_COMMAND_BLOCK && item != Items.REPEATING_COMMAND_BLOCK && item != Items.COMMAND_BLOCK_MINECART && item != Items.BARRIER && item != Items.STRUCTURE_BLOCK && item != Items.STRUCTURE_VOID && item != Items.LIGHT;
+        return item != Items.DIAMOND
+                && item != Items.DIAMOND_AXE
+                && item != Items.DIAMOND_PICKAXE
+                && item != Items.DIAMOND_SWORD
+                && item != Items.DIAMOND_SHOVEL
+                && item != Items.DIAMOND_HOE
+                && item != Items.DIAMOND_HELMET
+                && item != Items.DIAMOND_CHESTPLATE
+                && item != Items.DIAMOND_LEGGINGS
+                && item != Items.DIAMOND_BOOTS
+                && item != Items.DIAMOND_BLOCK
+                && item != Items.DIAMOND_HORSE_ARMOR
+                && item != Items.DIAMOND_ORE
+                && item != Items.NETHERITE_INGOT
+                && item != Items.NETHERITE_AXE
+                && item != Items.NETHERITE_PICKAXE
+                && item != Items.NETHERITE_SWORD
+                && item != Items.NETHERITE_SHOVEL
+                && item != Items.NETHERITE_HOE
+                && item != Items.NETHERITE_HELMET
+                && item != Items.NETHERITE_CHESTPLATE
+                && item != Items.NETHERITE_LEGGINGS
+                && item != Items.NETHERITE_BOOTS
+                && item != Items.NETHERITE_BLOCK
+                && item != Items.ANCIENT_DEBRIS
+                && item != Items.NETHERITE_SCRAP
+                && item != Items.ENDER_EYE
+                && item != Items.END_PORTAL_FRAME
+                && item != Items.BLAZE_ROD
+                && item != Items.ELYTRA
+                && item != Items.NETHER_STAR
+                && item != Items.BEACON
+                && item != Items.COMMAND_BLOCK
+                && item != Items.CHAIN_COMMAND_BLOCK
+                && item != Items.REPEATING_COMMAND_BLOCK
+                && item != Items.COMMAND_BLOCK_MINECART
+                && item != Items.BARRIER
+                && item != Items.STRUCTURE_BLOCK
+                && item != Items.STRUCTURE_VOID
+                && item != Items.LIGHT;
+    }
+
+    // ---------------------------------------------------------------- lifecycle
+
+    /**
+     * Chat memory and the long-term "facts" store live in the world folder, so they must
+     * be (re)initialised before the first AI query of a session. Without this the AI
+     * throws {@code IllegalStateException} on every message.
+     */
+    @SubscribeEvent
+    public static void onServerStarting(ServerStartingEvent event) {
+        MinecraftServer server = event.getServer();
+        ChatMemoryManager.init(server);
+        VerityMemoryManager.init(server);
+        Verity.LOGGER.info("Verity AI memory initialised for {}", server.getWorldData().getLevelName());
+    }
+
+    /** Clears static state so switching worlds in one JVM does not leak stale references. */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        verityEntity = null;
+        hasSpawned = false;
+        isMonstrous = false;
+        transformFollowingDay = false;
+        timeWillSpawn = 0L;
+        HURT_COOLDOWN.clear();
+        synchronized (PENDING_TASKS) {
+            PENDING_TASKS.clear();
+        }
+        ACTIVE_TASKS.clear();
+        idleChatTimer = 3600;
+        lonelinessTimer = 3000;
+        lastCheckedDay = -1L;
     }
 
     @SubscribeEvent
     public static void registerCommands(RegisterCommandsEvent event) {
-        RecoverVerityCommand.register((CommandDispatcher)event.getDispatcher());
-        ChangeKarmaCommand.register((CommandDispatcher)event.getDispatcher());
-        VerityFaceCommand.register((CommandDispatcher)event.getDispatcher());
+        RecoverVerityCommand.register(event.getDispatcher());
+        ChangeKarmaCommand.register(event.getDispatcher());
+        VerityFaceCommand.register(event.getDispatcher());
     }
 
+    // ------------------------------------------------------------------- player
+
+    /**
+     * Single login handler: synchronises karma, repairs the legacy chat history, grants
+     * the flashlight and — on the very first join of a world — spawns the box.
+     */
     @SubscribeEvent
-    public static void onPlayerJoinWorld(PlayerEvent.PlayerLoggedInEvent event) {
-        Player player;
-        if (!event.getEntity().level().isClientSide() && (player = event.getEntity()) instanceof ServerPlayer) {
-            ServerPlayer player2 = (ServerPlayer)player;
-            AABB searchBox = player2.getBoundingBox().inflate(128.0);
-            List nearbyDemons = player2.level().getEntities(EntityTypeTest.forClass(VerityDemonEntity.class), searchBox, e -> true);
-            isMonstrous = !nearbyDemons.isEmpty();
-            ServerLevel level = player2.serverLevel();
-            WorldSpawnData data = WorldSpawnData.get((ServerLevel)level);
-            PacketDistributor.sendToPlayer(player2, new KarmaSyncS2CPacket((int)data.verityKarma));
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        WorldSpawnData data = WorldSpawnData.get(level);
+
+        AABB searchBox = player.getBoundingBox().inflate(128.0);
+        isMonstrous = !level.getEntities(EntityTypeTest.forClass(VerityDemonEntity.class), searchBox, e -> true)
+                .isEmpty();
+
+        // Older builds stored raw model JSON in the chat history; drop those entries.
+        for (int i = data.chatHistory.size() - 1; i >= 0; i--) {
+            String content = data.chatHistory.getCompound(i).getString("content");
+            if (content.toLowerCase().contains("json")) {
+                data.chatHistory.remove(i);
+            }
+        }
+
+        PacketDistributor.sendToPlayer(player, new KarmaSyncS2CPacket((int) data.verityKarma));
+        grantFlashlight(player);
+
+        if (level.dimension() != Level.OVERWORLD || data.hasSpawnedEntity) {
+            return;
+        }
+        isMonstrous = false;
+        data.verityKarma = 10.0F;
+        data.setDirty();
+        sendTutorial(player);
+        BlockPos spawnPos = findNearestLand(level, player.blockPosition());
+        ModEntities.BOX_ENTITY.get().spawn(level, spawnPos, MobSpawnType.MOB_SUMMONED);
+        data.hasSpawnedEntity = true;
+        data.setDirty();
+    }
+
+    private static void grantFlashlight(ServerPlayer player) {
+        boolean hasFlashlight = player.getInventory().items.stream()
+                .anyMatch(s -> s.is(ModItems.FLASHLIGHT.get()))
+                || player.getInventory().offhand.stream().anyMatch(s -> s.is(ModItems.FLASHLIGHT.get()));
+        if (!hasFlashlight) {
+            player.getInventory().add(new ItemStack(ModItems.FLASHLIGHT.get()));
         }
     }
 
+    private static void sendTutorial(ServerPlayer player) {
+        player.sendSystemMessage(Component.translatable("verity.msg.need_help_tutorial"));
+        MutableComponent apiTutorial = Component.translatable("verity.msg.groq_tutorial")
+                .withStyle(Style.EMPTY
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://youtu.be/_i4O7pyMlks"))
+                        .withUnderlined(true))
+                .append(Component.translatable("verity.msg.tutorial_easy").withStyle(ChatFormatting.AQUA));
+        player.sendSystemMessage(apiTutorial);
+        MutableComponent localTutorial = Component.translatable("verity.msg.ollama_tutorial")
+                .withStyle(Style.EMPTY
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL,
+                                "https://www.youtube.com/watch?v=515I23cVBIM&t=24s"))
+                        .withUnderlined(true))
+                .append(Component.translatable("verity.msg.tutorial_local").withStyle(ChatFormatting.AQUA));
+        player.sendSystemMessage(localTutorial);
+    }
+
     @SubscribeEvent
-    public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        Player player = event.getEntity();
-        if (player instanceof ServerPlayer) {
-            ServerPlayer player2 = (ServerPlayer)player;
-            ModEvents.schedule(() -> {
-                ServerLevel level = player2.serverLevel();
-                WorldSpawnData data = WorldSpawnData.get((ServerLevel)level);
-                boolean foundJson = false;
-                for (int i = 0; i < data.chatHistory.size(); ++i) {
-                    CompoundTag messageTag = data.chatHistory.getCompound(i);
-                    String content = messageTag.getString("content");
-                    if (!content.toLowerCase().contains("json")) continue;
-                    foundJson = true;
-                    break;
-                }
-                if (foundJson) {
-                    data.chatHistory.clear();
-                }
-                PacketDistributor.sendToPlayer(player2, new KarmaSyncS2CPacket((int)data.verityKarma));
-            }, (int)20);
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        VerityEntity verity = getVerity();
+        if (verity != null && verity.getOwnerUUID().isPresent()
+                && player.getUUID().equals(verity.getOwnerUUID().get())) {
+            // Dying sends the companion back into the inventory instead of losing it.
+            player.getInventory().add(createVerityItem(verity));
+            verity.discard();
+            setVerity(null);
+        }
+        grantFlashlight(player);
+    }
+
+    /** Builds the item form of a Verity instance, preserving its appearance and name. */
+    private static ItemStack createVerityItem(VerityEntity verity) {
+        ItemStack stack = new ItemStack(ModItems.VERITY_ITEM.get());
+        CompoundTag tag = new CompoundTag();
+        verity.saveWithoutId(tag);
+        tag.putString("VerityVariant", verity.getVariant());
+        tag.putString("VerityName", VerityConfig.VERITY_CUSTOM_NAME.get());
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        String name = VerityConfig.VERITY_CUSTOM_NAME.get();
+        if (!name.endsWith("\u2122")) {
+            name += "\u2122";
+        }
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        return stack;
+    }
+
+    @SubscribeEvent
+    public static void onPlayerChat(ServerChatEvent event) {
+        VerityEntity verity = getVerity();
+        if (!hasSpawned || verity == null) {
+            return;
+        }
+        String message = event.getMessage().getString();
+        String customName = VerityConfig.VERITY_CUSTOM_NAME.get();
+        if (VerityConfig.REQUIRE_VERITY.get() && !message.toLowerCase().contains(customName.toLowerCase())) {
+            return;
+        }
+        idleChatTimer = 2400 + RandomSource.create().nextInt(2400);
+        verity.startTalking(80);
+        AiManager.queryAI(verity, "<" + event.getPlayer().getName().getString() + "> " + message,
+                event.getPlayer());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerSleep(CanPlayerSleepEvent event) {
+        if (event.getEntity().level().isClientSide()) {
+            return;
+        }
+        AABB searchBox = event.getEntity().getBoundingBox().inflate(64.0);
+        if (!event.getEntity().level()
+                .getEntities(EntityTypeTest.forClass(VerityDemonEntity.class), searchBox, e -> true)
+                .isEmpty()) {
+            event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
+            event.getEntity().displayClientMessage(Component.translatable("verity.msg.cannot_rest"), true);
         }
     }
+
+    // -------------------------------------------------------------------- damage
 
     @SubscribeEvent
     public static void onVerityTakeDamage(LivingDamageEvent.Pre event) {
-        VerityEntity verity;
-        LivingEntity livingEntity = event.getEntity();
-        if (!(livingEntity instanceof VerityEntity) || (verity = (VerityEntity)livingEntity).level().isClientSide()) {
+        if (!(event.getEntity() instanceof VerityEntity verity) || verity.level().isClientSide()) {
             return;
         }
-        boolean burning = event.getSource().is(DamageTypeTags.IS_FIRE) || event.getSource().is(DamageTypes.LAVA);
-        boolean crushed = event.getSource().is(DamageTypes.IN_WALL) || event.getSource().is(DamageTypes.FALLING_BLOCK) || event.getSource().is(DamageTypes.FALLING_ANVIL);
+        boolean burning = event.getSource().is(DamageTypeTags.IS_FIRE)
+                || event.getSource().is(DamageTypes.LAVA);
+        boolean crushed = event.getSource().is(DamageTypes.IN_WALL)
+                || event.getSource().is(DamageTypes.FALLING_BLOCK)
+                || event.getSource().is(DamageTypes.FALLING_ANVIL);
         if (!burning && !crushed) {
             return;
         }
-        event.setNewDamage(0.0f);
-        ServerLevel serverLevel = (ServerLevel)verity.level();
+        // Verity is otherwise invulnerable; only these two situations produce a reaction.
+        event.setNewDamage(0.0F);
+        ServerLevel level = (ServerLevel) verity.level();
         MinecraftServer server = verity.getServer();
-        long currentTime = serverLevel.getGameTime();
-        long lastHurt = HURT_COOLDOWN.getOrDefault(verity.getUUID(), 0L);
-        if (currentTime - lastHurt < 100L || server == null) {
+        if (server == null) {
             return;
         }
-        HURT_COOLDOWN.put(verity.getUUID(), currentTime);
+        long gameTime = level.getGameTime();
+        long lastHurt = HURT_COOLDOWN.getOrDefault(verity.getUUID(), 0L);
+        if (gameTime - lastHurt < 100L) {
+            return;
+        }
+        HURT_COOLDOWN.put(verity.getUUID(), gameTime);
+
         if (burning) {
-            String[] messages = new String[]{"IT BURNS", "GET ME OUT OF HERE", "HELP ME IT BURNS", "AGH IT BURNS", "AGH"};
-            String answer = messages[RandomSource.create().nextInt(messages.length)];
+            String answer = pickBurningLine();
             server.execute(() -> {
                 if (!verity.isRemoved()) {
-                    PacketDistributor.sendToPlayersTrackingEntityAndSelf(verity, new PlayTtsPayload(verity.getId(), answer));
+                    PacketDistributor.sendToPlayersTrackingEntityAndSelf(verity,
+                            new PlayTtsPayload(verity.getId(), answer));
                 }
-                ModEvents.updateAndSyncKarma(serverLevel, -2.0f);
-                if (!((Boolean)VerityConfig.IMMERSIVE_MODE.get()).booleanValue()) {
-                    server.getPlayerList().broadcastSystemMessage((Component)Component.literal("<" + (String)VerityConfig.VERITY_CUSTOM_NAME.get() + "> " + answer), false);
+                updateAndSyncKarma(level, -2.0F);
+                if (!VerityConfig.IMMERSIVE_MODE.get()) {
+                    server.getPlayerList().broadcastSystemMessage(
+                            Component.literal("<" + VerityConfig.VERITY_CUSTOM_NAME.get() + "> " + answer), false);
                 }
             });
             return;
@@ -358,583 +466,472 @@ public class ModEvents {
         AiManager.queryAI(verity, "<SYSTEM> A heavy block has dropped on verity during this turn", null);
     }
 
-    @SubscribeEvent
-    public static void onDespawn(ItemExpireEvent event) {
-        ServerLevel serverLevel;
-        Level level;
-        if (event.getEntity().getItem().is((Item)ModItems.VERITY_ITEM.get()) && (level = event.getEntity().level()) instanceof ServerLevel) {
-            serverLevel = (ServerLevel)level;
-            Player p = serverLevel.getNearestPlayer((Entity)event.getEntity(), 256.0);
-            if (p != null) {
-                p.getInventory().add(new ItemStack((ItemLike)ModItems.VERITY_ITEM.get()));
-                serverLevel.playSound((Player)null, p.blockPosition(), SoundEvents.GHAST_HURT, SoundSource.PLAYERS, 1.0f, 1.0f);
-                p.sendSystemMessage((Component)Component.translatable("verity.msg.despawn_chat", VerityConfig.VERITY_CUSTOM_NAME.get()));
-                PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new PlayTtsPayload(p.getId(), "Ayo chat why u lettin me despawn like that"));
-            }
-        }
+    private static String pickBurningLine() {
+        String[] lines = {"IT BURNS", "GET ME OUT OF HERE", "HELP ME IT BURNS", "AGH IT BURNS", "AGH"};
+        return lines[RandomSource.create().nextInt(lines.length)];
     }
 
     @SubscribeEvent
-    public static void rightClickAir(PlayerInteractEvent.RightClickItem event) {
-        if (event.getLevel().isClientSide()) {
+    public static void onLivingDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            if (event.getSource().getEntity() instanceof VerityDemonEntity && VerityConfig.CAN_CRASH.get()) {
+                player.connection.disconnect(Component.literal("Farewell, " + player.getName().getString())
+                        .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+            }
             return;
         }
-        Player player = event.getEntity();
-        if (!player.isCrouching()) {
+        if (!(event.getEntity() instanceof VerityDemonEntity demon) || demon.level().isClientSide()) {
             return;
         }
-        ItemStack stack = player.getItemInHand(event.getHand());
-        if (stack.is((Item)ModItems.VERITY_ITEM.get())) {
-            String variantToSpawn = "default";
-            CompoundTag tagData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-            if (tagData.contains("VerityVariant")) {
-                variantToSpawn = tagData.getString("VerityVariant");
-            }
-            stack.shrink(1);
-            Vec3 launchVelocity = player.getLookAngle().normalize().scale(1.5);
-            VerityEntity newVerity = (VerityEntity)((EntityType)ModEntities.VERITY_ENTITY.get()).create(player.level());
-            if (newVerity != null) {
-                newVerity.moveTo(player.blockPosition().offset(0, 1, 0), 0.0f, 0.0f);
-                newVerity.setVariant(variantToSpawn);
-                newVerity.getPersistentData().putBoolean("WasThrown", true);
-                newVerity.setOwnerUUID(player.getUUID());
-                player.level().addFreshEntity(newVerity);
-                verityEntity = newVerity;
-                PacketDistributor.sendToPlayersTrackingEntityAndSelf(verityEntity, new PlayTtsPayload(verityEntity.getId(), "AAAAAAAAHHH"));
-                player.level().playSound((Player)null, player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 1.0f, 1.0f);
-                newVerity.setDeltaMovement(launchVelocity);
-                newVerity.hurtMarked = true;
-            }
+        onDemonDefeated((ServerLevel) demon.level(), demon);
+    }
+
+    /** The demon was killed: the story "forgives" the player and the karma resets. */
+    private static void onDemonDefeated(ServerLevel level, VerityDemonEntity demon) {
+        isMonstrous = false;
+        WorldSpawnData data = WorldSpawnData.get(level);
+        data.verityKarma = KARMA_MAX;
+        data.hasSpawnedDemon = true;
+        data.hasSpawnedDemonAngered = true;
+        data.setDirty();
+        syncKarma(level, data);
+
+        VerityEntity verity = getVerity();
+        if (verity != null) {
+            verity.setVariant("happy");
+            verity.setMonstrous(false);
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(verity,
+                    new PlayTtsPayload(verity.getId(), "The darkness... it's gone. Thank you."));
+        }
+        level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, demon.getX(), demon.getY() + 1.0, demon.getZ(),
+                100, 0.5, 1.0, 0.5, 0.2);
+        level.playSound(null, demon.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+        if (!VerityConfig.IMMERSIVE_MODE.get()) {
+            level.getServer().getPlayerList().broadcastSystemMessage(
+                    Component.literal("<" + VerityConfig.VERITY_CUSTOM_NAME.get()
+                            + "> The darkness... it's gone. Thank you."), false);
         }
     }
 
+    /** The flashlight is a quest item: never drop it on death. */
     @SubscribeEvent
-    public static void rightClickItem(PlayerInteractEvent.RightClickItem event) {
-        ItemStack stack = event.getItemStack();
-        if (stack.is((Item)ModItems.FLASHLIGHT.get())) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
-            if (!event.getLevel().isClientSide()) {
-                Player p = event.getEntity();
-                CustomData customData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-                CompoundTag tag = customData.copyTag();
-                boolean isNowOn = !tag.getBoolean("FlashlightOn");
-                tag.putBoolean("FlashlightOn", isNowOn);
-                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-                if (isNowOn) {
-                    p.level().playSound((Player)null, p.blockPosition(), SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON, SoundSource.PLAYERS, 1.0f, 1.0f);
-                } else {
-                    p.level().playSound((Player)null, p.blockPosition(), SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_OFF, SoundSource.PLAYERS, 1.0f, 1.0f);
-                }
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onDeath(LivingDeathEvent event) {
-        LivingEntity livingEntity = event.getEntity();
-        if (livingEntity instanceof Player) {
-            Player p = (Player)livingEntity;
-            if (!(p instanceof ServerPlayer)) {
-                return;
-            }
-            ServerPlayer serverPlayer = (ServerPlayer)p;
-            if (event.getSource().getEntity() instanceof VerityDemonEntity && ((Boolean)VerityConfig.CAN_CRASH.get()).booleanValue()) {
-                serverPlayer.connection.disconnect((Component)Component.literal(("Farewell, " + p.getName().getString())).withStyle(new ChatFormatting[]{ChatFormatting.DARK_RED, ChatFormatting.BOLD}));
-            }
-        } else {
-            VerityDemonEntity demon;
-            Entity entity = event.getEntity();
-            if (entity instanceof VerityDemonEntity && !(demon = (VerityDemonEntity)entity).level().isClientSide()) {
-                isMonstrous = false;
-                ServerLevel level = (ServerLevel)demon.level();
-                WorldSpawnData data = WorldSpawnData.get((ServerLevel)level);
-                data.verityKarma = 20.0f;
-                data.setDirty();
-                verityEntity.setVariant("happy");
-                level.sendParticles((ParticleOptions)ParticleTypes.TOTEM_OF_UNDYING, demon.getX(), demon.getY() + 1.0, demon.getZ(), 100, 0.5, 1.0, 0.5, 0.2);
-                level.playSound((Player)null, demon.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.NEUTRAL, 1.0f, 1.0f);
-                PacketDistributor.sendToPlayersTrackingEntityAndSelf(verityEntity, new PlayTtsPayload(verityEntity.getId(), "The darkness... it's gone. Thank you."));
-                if (((Boolean)VerityConfig.IMMERSIVE_MODE.get()).booleanValue()) {
-                    return;
-                }
-                level.getServer().getPlayerList().broadcastSystemMessage((Component)Component.literal(("<" + (String)VerityConfig.VERITY_CUSTOM_NAME.get() + "> The darkness... it's gone. Thank you.")), false);
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerDropsDrop(LivingDropsEvent event) {
-        if (event.getEntity().level().isClientSide) {
+    public static void onPlayerDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof Player) || event.getEntity().level().isClientSide()) {
             return;
         }
-        if (event.getEntity() instanceof Player) {
-            Iterator iterator = event.getDrops().iterator();
-            while (iterator.hasNext()) {
-                ItemEntity itemEntity = (ItemEntity)iterator.next();
-                if (!itemEntity.getItem().is((Item)ModItems.FLASHLIGHT.get())) continue;
+        Iterator<ItemEntity> iterator = event.getDrops().iterator();
+        while (iterator.hasNext()) {
+            if (iterator.next().getItem().is(ModItems.FLASHLIGHT.get())) {
                 iterator.remove();
             }
         }
     }
 
-    public static void schedule(Runnable action, int delayInTicks) {
-        PENDING_TASKS.add(new ScheduledTask(action, delayInTicks));
+    /** A despawned Verity item flies back to the nearest player. */
+    @SubscribeEvent
+    public static void onItemExpire(ItemExpireEvent event) {
+        if (!event.getEntity().getItem().is(ModItems.VERITY_ITEM.get())
+                || !(event.getEntity().level() instanceof ServerLevel level)) {
+            return;
+        }
+        Player nearest = level.getNearestPlayer(event.getEntity(), 256.0);
+        if (nearest == null) {
+            return;
+        }
+        nearest.getInventory().add(new ItemStack(ModItems.VERITY_ITEM.get()));
+        level.playSound(null, nearest.blockPosition(), SoundEvents.GHAST_HURT, SoundSource.PLAYERS, 1.0F, 1.0F);
+        nearest.sendSystemMessage(Component.translatable("verity.msg.despawn_chat",
+                VerityConfig.VERITY_CUSTOM_NAME.get()));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(nearest,
+                new PlayTtsPayload(nearest.getId(), "Ayo chat why u lettin me despawn like that"));
     }
 
-    /*
-     * WARNING - Removed try catching itself - possible behaviour change.
+    // --------------------------------------------------------------------- items
+
+    /** Sneak + right click with the Verity item throws the ball. */
+    @SubscribeEvent
+    public static void onThrowVerity(PlayerInteractEvent.RightClickItem event) {
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
+        Player player = event.getEntity();
+        ItemStack stack = player.getItemInHand(event.getHand());
+        if (!player.isCrouching() || !stack.is(ModItems.VERITY_ITEM.get())) {
+            return;
+        }
+        String variant = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
+                .copyTag().getString("VerityVariant");
+        if (variant.isEmpty()) {
+            variant = VerityEntity.VARIANT_DEFAULT;
+        }
+        stack.shrink(1);
+        VerityEntity verity = ModEntities.VERITY_ENTITY.get().create(player.level());
+        if (verity == null) {
+            return;
+        }
+        verity.moveTo(player.blockPosition().offset(0, 1, 0), 0.0F, 0.0F);
+        verity.setVariant(variant);
+        verity.getPersistentData().putBoolean("WasThrown", true);
+        verity.setOwnerUUID(player.getUUID());
+        player.level().addFreshEntity(verity);
+        setVerity(verity);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(verity,
+                new PlayTtsPayload(verity.getId(), "AAAAAAAAHHH"));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP,
+                SoundSource.PLAYERS, 1.0F, 1.0F);
+        Vec3 launch = player.getLookAngle().normalize().scale(1.5);
+        verity.setDeltaMovement(launch);
+        verity.hurtMarked = true;
+    }
+
+    /** Right click with the flashlight toggles it. */
+    @SubscribeEvent
+    public static void onFlashlightToggle(PlayerInteractEvent.RightClickItem event) {
+        ItemStack stack = event.getItemStack();
+        if (!stack.is(ModItems.FLASHLIGHT.get())) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
+        Player player = event.getEntity();
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        boolean on = !tag.getBoolean("FlashlightOn");
+        tag.putBoolean("FlashlightOn", on);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        player.level().playSound(null, player.blockPosition(),
+                on ? SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_ON : SoundEvents.BAMBOO_WOOD_BUTTON_CLICK_OFF,
+                SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
+    /** Right click a block with the Verity item places it. */
+    @SubscribeEvent
+    public static void onPlaceVerity(PlayerInteractEvent.RightClickBlock event) {
+        Player player = event.getEntity();
+        ItemStack stack = player.getItemInHand(event.getHand());
+        if (stack.getItem() != ModItems.VERITY_ITEM.get()) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
+        Direction face = event.getFace();
+        BlockPos spawnPos = face != null ? event.getPos().relative(face) : event.getPos().above();
+        ServerLevel level = (ServerLevel) event.getLevel();
+        if (!level.getBlockState(spawnPos).isAir()) {
+            return;
+        }
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        String variant = tag.getString("VerityVariant");
+        player.swing(event.getHand());
+        stack.shrink(1);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP,
+                SoundSource.BLOCKS, 1.0F, 0.8F);
+        VerityEntity verity = ModEntities.VERITY_ENTITY.get().spawn(level, spawnPos, MobSpawnType.MOB_SUMMONED);
+        if (verity == null) {
+            return;
+        }
+        verity.setVariant(variant);
+        verity.getPersistentData().putBoolean("WasThrown", false);
+        if (tag.contains("VerityName")) {
+            verity.setCustomName(Component.literal(tag.getString("VerityName")));
+            verity.setCustomNameVisible(true);
+        }
+        setVerity(verity);
+    }
+
+    // ------------------------------------------------------------- entity spawn
+
+    /**
+     * Keeps the "current Verity" pointer fresh and implements the two kill switches.
+     *
+     * <p>Kills are gated on the story state on purpose: an ungated version deleted every
+     * cow/sheep/pig/chicken as soon as a chunk was loaded, i.e. before Verity existed.
+     * Entities are discarded (not killed) so the player cannot farm free drops.
      */
     @SubscribeEvent
+    public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
+        Entity entity = event.getEntity();
+        if (entity.getType() == ModEntities.VERITY_ENTITY.get()) {
+            setVerity((VerityEntity) entity);
+            return;
+        }
+        if (!hasSpawned || !VerityConfig.KILL_ENTITIES.get()) {
+            return;
+        }
+        if (entity instanceof TamableAnimal tamable && tamable.isTame()) {
+            return;
+        }
+        if (entity instanceof Villager villager) {
+            if (isHostile() && VerityConfig.KILL_VILLAGERS.get()) {
+                villager.discard();
+            }
+            return;
+        }
+        boolean wildlife = entity instanceof Cow || entity instanceof Sheep
+                || entity instanceof Pig || entity instanceof Chicken;
+        if (wildlife && VerityConfig.KILL_WILDLIFE.get() && RandomSource.create().nextBoolean()) {
+            entity.discard();
+        }
+    }
+
+    // ------------------------------------------------------------ interactions
+
+    @SubscribeEvent
+    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND || event.getTarget().level().isClientSide()) {
+            return;
+        }
+        Player player = event.getEntity();
+        if (event.getTarget() instanceof VerityEntity verity) {
+            handleVerityPickup(event, player, verity);
+        } else if (event.getTarget() instanceof BoxEntity box) {
+            handleBoxOpen(event, player, box);
+        }
+    }
+
+    /** Empty-handed right click picks Verity back up into the inventory. */
+    private static void handleVerityPickup(PlayerInteractEvent.EntityInteract event, Player player,
+            VerityEntity verity) {
+        if (!player.getMainHandItem().isEmpty()) {
+            return;
+        }
+        if (verity.isTalking()) {
+            player.sendSystemMessage(Component.translatable("verity.msg.while_talking"));
+            player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_NO,
+                    SoundSource.PLAYERS, 1.0F, 0.9F);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        stopFavoriteSong(verity);
+        player.addItem(createVerityItem(verity));
+        verity.discard();
+        setVerity(null);
+        verity.level().playSound(null, verity.blockPosition(), SoundEvents.ITEM_PICKUP,
+                SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    /** Any client playing the disc has to be told to stop when Verity is picked up. */
+    private static void stopFavoriteSong(VerityEntity verity) {
+        MinecraftServer server = verity.getServer();
+        if (server == null) {
+            return;
+        }
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Verity.MOD_ID, "verity_disc");
+        server.getPlayerList().broadcastAll(new ClientboundStopSoundPacket(id, SoundSource.VOICE));
+    }
+
+    /** Opening the box drops Verity out of it after a short, scripted sequence. */
+    private static void handleBoxOpen(PlayerInteractEvent.EntityInteract event, Player player, BoxEntity box) {
+        if (box.getEntityData().get(BoxEntity.HAS_CLICKED)) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        box.triggerOpen((ServerPlayer) player);
+        player.swing(event.getHand());
+        box.getEntityData().set(BoxEntity.HAS_CLICKED, true);
+        player.level().playSound(null, box.blockPosition(), ModSounds.BOX_CLICK.get(),
+                SoundSource.BLOCKS, 0.7F, 1.0F);
+        ServerLevel level = (ServerLevel) event.getLevel();
+
+        schedule(() -> {
+            VerityEntity verity = ModEntities.VERITY_ENTITY.get()
+                    .spawn(level, box.blockPosition(), MobSpawnType.MOB_SUMMONED);
+            if (verity != null) {
+                setVerity(verity);
+                verity.variantArea(box.getX(), box.getY(), box.getZ(), 0.0F, 0.0F);
+                verity.triggerBoxDrop();
+                verity.getPersistentData().putBoolean("WasThrown", false);
+                level.sendParticles(ParticleTypes.CLOUD, box.getX(), box.getY() + 1.0, box.getZ(),
+                        20, 0.25, 0.25, 0.25, 0.02);
+                playImpact(verity, ModSounds.IMPACT_1.get(), 15);
+                playImpact(verity, ModSounds.IMPACT_0.get(), 35);
+                playImpact(verity, ModSounds.IMPACT_2.get(), 50);
+            }
+            level.playSound(null, box.blockPosition(), ModSounds.BOX_OPEN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            box.discard();
+        }, 40);
+    }
+
+    /** Schedules one of the "ball lands" impact sounds relative to the box opening. */
+    private static void playImpact(VerityEntity verity, SoundEvent sound, int delayTicks) {
+        schedule(() -> {
+            if (!verity.isRemoved()) {
+                verity.level().playSound(null, verity.blockPosition(), sound,
+                        SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
+        }, delayTicks);
+    }
+
+    // -------------------------------------------------------------------- ticks
+
+    @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        Player nearestPlayer;
-        ServerLevel level;
-        List list = PENDING_TASKS;
-        synchronized (list) {
+        runScheduledTasks();
+        tickLoneliness();
+        tickIdleChat();
+        tickDayAdvancement(event.getServer());
+    }
+
+    /**
+     * Awards the "three days" milestone once per day change.
+     *
+     * <p>The trigger existed but no code path ever fired it, so the advancement
+     * ({@code verity:verity/threedays}) could never be obtained.
+     */
+    private static void tickDayAdvancement(MinecraftServer server) {
+        long day = server.overworld().getDayTime() / 24000L;
+        if (day == lastCheckedDay) {
+            return;
+        }
+        lastCheckedDay = day;
+        if (day < 3L) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ModTriggers.THREE_DAYS_TRIGGER.get().trigger(player);
+        }
+    }
+
+    private static void runScheduledTasks() {
+        synchronized (PENDING_TASKS) {
             if (!PENDING_TASKS.isEmpty()) {
                 ACTIVE_TASKS.addAll(PENDING_TASKS);
                 PENDING_TASKS.clear();
             }
         }
-        Iterator iterator = ACTIVE_TASKS.iterator();
+        Iterator<ScheduledTask> iterator = ACTIVE_TASKS.iterator();
         while (iterator.hasNext()) {
-            ScheduledTask st = (ScheduledTask)iterator.next();
-            --st.ticksRemaining;
-            if (st.ticksRemaining > 0) continue;
-            st.task.run();
+            ScheduledTask task = iterator.next();
+            if (--task.ticksRemaining > 0) {
+                continue;
+            }
+            try {
+                task.task.run();
+            } catch (Exception e) {
+                // A failing scheduled task must not take the whole server tick down.
+                Verity.LOGGER.error("Scheduled Verity task failed", e);
+            }
             iterator.remove();
         }
-        if (verityEntity != null && !verityEntity.isRemoved() && !verityEntity.level().isClientSide()) {
-            if (lonelinessTimer > 0) {
-                --lonelinessTimer;
-            } else {
-                lonelinessTimer = 20;
-                level = (ServerLevel)verityEntity.level();
-                nearestPlayer = level.getNearestPlayer((Entity)verityEntity, 32.0);
-                if (nearestPlayer == null) {
-                    ModEvents.updateAndSyncKarma((ServerLevel)level, (float)-1.0f);
-                if (!verityEntity.isRemoved()) {
-                    verityEntity.setVariant("serious_1");
-                    PacketDistributor.sendToPlayersTrackingEntityAndSelf(verityEntity, new PlayTtsPayload(verityEntity.getId(), "I'm alone... where did you go?"));
-                    if (!((Boolean)VerityConfig.IMMERSIVE_MODE.get()).booleanValue()) {
-                        verityEntity.getServer().getPlayerList().broadcastSystemMessage((Component)Component.translatable("verity.msg.alone", VerityConfig.VERITY_CUSTOM_NAME.get()), false);
-                    }
-                }
-                } else {
-                    lonelinessTimer = 3000;
-                }
-            }
-        }
-        if (hasSpawned && verityEntity != null && !verityEntity.isRemoved() && !verityEntity.level().isClientSide()) {
-            if (idleChatTimer > 0) {
-                if (!verityEntity.isOnFire()) {
-                    --idleChatTimer;
-                }
-            } else {
-                idleChatTimer = 2400 + RandomSource.create().nextInt(2400);
-                level = (ServerLevel)verityEntity.level();
-                nearestPlayer = level.getNearestPlayer((Entity)verityEntity, 32.0);
-                if (nearestPlayer != null && nearestPlayer instanceof ServerPlayer) {
-                    ServerPlayer serverPlayer = (ServerPlayer)nearestPlayer;
-                    if (!((Boolean)verityEntity.getEntityData().get(VerityEntity.IS_TALKING)).booleanValue()) {
-                        verityEntity.startTalking(80);
-                        String idlePrompt = "<SYSTEM> You are bored and deciding to start a conversation with the player out of the blue. Comment on the current environment, ask the player a question, or say something random fitting your current personality and current day.";
-                        AiManager.queryAI(verityEntity, idlePrompt, serverPlayer);
-                    }
-                }
-            }
-        }
     }
 
-    @SubscribeEvent
-    public static void onPlayerSleep(CanPlayerSleepEvent event) {
-        Player p = event.getEntity();
-        if (!p.level().isClientSide()) {
-            AABB searchBox = p.getBoundingBox().inflate(64.0);
-            List nearbyDemons = p.level().getEntities(EntityTypeTest.forClass(VerityDemonEntity.class), searchBox, e -> true);
-            if (!nearbyDemons.isEmpty()) {
-                event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
-                p.displayClientMessage((Component)Component.translatable("verity.msg.cannot_rest"), true);
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void entitySpawnEvent(EntityJoinLevelEvent event) {
-        boolean shouldKillEntity = RandomSource.create().nextBoolean();
-        if (event.getLevel().isClientSide()) {
+    /** Complains (and slowly loses karma) when nobody is around for a while. */
+    private static void tickLoneliness() {
+        VerityEntity verity = getVerity();
+        if (verity == null) {
             return;
         }
-        if (event.getEntity().getType() == ModEntities.VERITY_ENTITY.get()) {
-            hasSpawned = true;
-            verityEntity = (VerityEntity)event.getEntity();
-        } else {
-            Entity entity = event.getEntity();
-            if (entity instanceof Villager) {
-                Villager v = (Villager)entity;
-                if (((Boolean)VerityConfig.KILL_VILLAGERS.get()).booleanValue()) {
-                    v.kill();
-                }
-            } else {
-                entity = event.getEntity();
-                if (entity instanceof Cow) {
-                    Cow c = (Cow)entity;
-                    if (shouldKillEntity) {
-                        c.kill();
-                    }
-                } else {
-                    entity = event.getEntity();
-                    if (entity instanceof Sheep) {
-                        Sheep s = (Sheep)entity;
-                        if (!shouldKillEntity) {
-                            return;
-                        }
-                        s.kill();
-                    } else {
-                        entity = event.getEntity();
-                        if (entity instanceof Pig) {
-                            Pig p = (Pig)entity;
-                            if (!shouldKillEntity) {
-                                return;
-                            }
-                            p.kill();
-                        } else {
-                            entity = event.getEntity();
-                            if (entity instanceof Chicken) {
-                                Chicken c = (Chicken)entity;
-                                if (!shouldKillEntity) {
-                                    return;
-                                }
-                                c.kill();
-                            }
-                        }
-                    }
-                }
-            }
+        if (lonelinessTimer > 0) {
+            --lonelinessTimer;
+            return;
+        }
+        lonelinessTimer = 20;
+        ServerLevel level = (ServerLevel) verity.level();
+        if (level.getNearestPlayer(verity, 32.0) != null) {
+            lonelinessTimer = 3000;
+            return;
+        }
+        updateAndSyncKarma(level, -1.0F);
+        if (verity.isRemoved()) {
+            return;
+        }
+        verity.setVariant("serious_1");
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(verity,
+                new PlayTtsPayload(verity.getId(), "I'm alone... where did you go?"));
+        if (!VerityConfig.IMMERSIVE_MODE.get()) {
+            verity.getServer().getPlayerList().broadcastSystemMessage(
+                    Component.translatable("verity.msg.alone", VerityConfig.VERITY_CUSTOM_NAME.get()), false);
         }
     }
 
-    @SubscribeEvent
-    public static void onPlayerInteract(PlayerInteractEvent.EntityInteract event) {
-        Player player = event.getEntity();
-        InteractionHand hand = event.getHand();
-        if (hand != InteractionHand.MAIN_HAND) {
+    /** Random small talk while the player is nearby and Verity is not busy. */
+    private static void tickIdleChat() {
+        VerityEntity verity = getVerity();
+        if (!hasSpawned || verity == null) {
+            idleChatTimer = 3600;
             return;
         }
-        Entity entity = event.getTarget();
-        if (entity instanceof VerityEntity) {
-            VerityEntity vEntity = (VerityEntity)entity;
-            if (!player.getMainHandItem().isEmpty()) {
-                return;
+        if (idleChatTimer > 0) {
+            if (!verity.isOnFire()) {
+                --idleChatTimer;
             }
-            if (((Boolean)vEntity.getEntityData().get(VerityEntity.IS_TALKING)).booleanValue()) {
-                if (!event.getLevel().isClientSide()) {
-                    player.sendSystemMessage((Component)Component.translatable("verity.msg.while_talking"));
-                    player.level().playSound((Player)null, player.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0f, 0.9f);
-                }
-                event.setCanceled(true);
-                event.setCancellationResult(InteractionResult.FAIL);
-                return;
-            }
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.sidedSuccess((boolean)event.getLevel().isClientSide()));
-            if (!event.getLevel().isClientSide()) {
-                MinecraftServer server = vEntity.getServer();
-                if (server != null) {
-                    ResourceLocation soundToStop = ResourceLocation.fromNamespaceAndPath("verity", "verity_disc");
-                    ClientboundStopSoundPacket stopSoundPacket = new ClientboundStopSoundPacket(soundToStop, SoundSource.VOICE);
-                    server.getPlayerList().broadcastAll((Packet)stopSoundPacket);
-                }
-                ItemStack stack = new ItemStack((ItemLike)ModItems.VERITY_ITEM.get());
-                CompoundTag itemNbt = new CompoundTag();
-                vEntity.saveWithoutId(itemNbt);
-                itemNbt.putString("VerityVariant", vEntity.getVariant());
-                itemNbt.putString("VerityName", (String)VerityConfig.VERITY_CUSTOM_NAME.get());
-                stack.set(DataComponents.CUSTOM_DATA, CustomData.of(itemNbt));
-                String name = (String)VerityConfig.VERITY_CUSTOM_NAME.get();
-                if (!name.endsWith("\u2122")) {
-                    name = name + "\u2122";
-                }
-                stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
-                vEntity.discard();
-                hasSpawned = false;
-                vEntity.level().playSound((Player)null, vEntity.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1.0f, 1.0f);
-                player.addItem(stack);
-            }
-        } else {
-            entity = event.getTarget();
-            if (entity instanceof BoxEntity) {
-                BoxEntity bEntity = (BoxEntity)entity;
-                if (((Boolean)bEntity.getEntityData().get(BoxEntity.HAS_CLICKED)).booleanValue()) {
-                    return;
-                }
-                event.setCanceled(true);
-                event.setCancellationResult(InteractionResult.sidedSuccess((boolean)event.getLevel().isClientSide()));
-                if (!event.getLevel().isClientSide()) {
-                    bEntity.triggerOpen((ServerPlayer) player);
-                    player.swing(hand);
-                    bEntity.getEntityData().set(BoxEntity.HAS_CLICKED, true);
-                    player.level().playSound((Player)null, bEntity.blockPosition(), (SoundEvent)ModSounds.BOX_CLICK.get(), SoundSource.BLOCKS, 0.7f, 1.0f);
-                    ModEvents.schedule(() -> {
-                        Level level = event.getLevel();
-                        VerityEntity verity = (VerityEntity)((EntityType)ModEntities.VERITY_ENTITY.get()).spawn((ServerLevel)level, bEntity.blockPosition(), MobSpawnType.MOB_SUMMONED);
-                        if (verity != null) {
-                            verityEntity = verity;
-                            verity.variantArea((double)bEntity.blockPosition().getX() + 0.5, (double)bEntity.blockPosition().getY(), (double)bEntity.blockPosition().getZ() + 0.5, 0.0f, 0.0f);
-                            verity.triggerBoxDrop();
-                            verity.getPersistentData().putBoolean("WasThrown", false);
-                            ServerLevel verityLevel = (ServerLevel)verity.level();
-                            verityLevel.sendParticles((ParticleOptions)ParticleTypes.CLOUD, bEntity.getX(), bEntity.getY() + 1.0, bEntity.getZ(), 20, 0.25, 0.25, 0.25, 0.02);
-                        }
-                        player.level().playSound((Player)null, bEntity.blockPosition(), (SoundEvent)ModSounds.BOX_OPEN.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                        bEntity.discard();
-                    }, (int)40);
-                    ModEvents.schedule(() -> {
-                        if (verityEntity != null) {
-                            verityEntity.level().playSound((Player)null, verityEntity.blockPosition(), (SoundEvent)ModSounds.IMPACT_1.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                        }
-                    }, (int)55);
-                    ModEvents.schedule(() -> {
-                        if (verityEntity != null) {
-                            verityEntity.level().playSound((Player)null, verityEntity.blockPosition(), (SoundEvent)ModSounds.IMPACT_0.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                        }
-                    }, (int)75);
-                    ModEvents.schedule(() -> {
-                        if (verityEntity != null) {
-                            verityEntity.level().playSound((Player)null, verityEntity.blockPosition(), (SoundEvent)ModSounds.IMPACT_2.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
-                        }
-                    }, (int)90);
-                }
-            }
+            return;
+        }
+        idleChatTimer = 2400 + RandomSource.create().nextInt(2400);
+        ServerLevel level = (ServerLevel) verity.level();
+        if (level.getNearestPlayer(verity, 32.0) instanceof ServerPlayer player && !verity.isTalking()) {
+            verity.startTalking(80);
+            AiManager.queryAI(verity, "<SYSTEM> You are bored and deciding to start a conversation with the "
+                    + "player out of the blue. Comment on the current environment, ask the player a question, "
+                    + "or say something random fitting your current personality and current day.", player);
         }
     }
 
-    @SubscribeEvent
-    public static void onPlayerFirstJoin(PlayerEvent.PlayerLoggedInEvent event) {
-        boolean hasFlashlight;
-        Player player = event.getEntity();
-        Level level = player.level();
-        if (!(level instanceof ServerLevel)) {
-            return;
-        }
-        ServerLevel level2 = (ServerLevel)level;
-        boolean bl = hasFlashlight = player.getInventory().items.stream().anyMatch(stack -> stack.is((Item)ModItems.FLASHLIGHT.get())) || player.getInventory().offhand.stream().anyMatch(stack -> stack.is((Item)ModItems.FLASHLIGHT.get()));
-        if (!hasFlashlight) {
-            player.getInventory().add(new ItemStack((ItemLike)ModItems.FLASHLIGHT.get()));
-        }
-        if (level2.dimension() != Level.OVERWORLD) {
-            return;
-        }
-        WorldSpawnData data = WorldSpawnData.get((ServerLevel)level2);
-        if (!data.hasSpawnedEntity) {
-            isMonstrous = false;
-            data.verityKarma = 10.0f;
-            player.sendSystemMessage((Component)Component.translatable("verity.msg.need_help_tutorial"));
-            MutableComponent message = Component.translatable("verity.msg.groq_tutorial").withStyle(Style.EMPTY.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://youtu.be/_i4O7pyMlks")).withUnderlined(true)).append((Component)Component.translatable("verity.msg.tutorial_easy").withStyle(ChatFormatting.AQUA));
-            player.sendSystemMessage((Component)message);
-            MutableComponent ollamaMessage = Component.translatable("verity.msg.ollama_tutorial").withStyle(Style.EMPTY.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://www.youtube.com/watch?v=515I23cVBIM&t=24s")).withUnderlined(true)).append((Component)Component.translatable("verity.msg.tutorial_local").withStyle(ChatFormatting.AQUA));
-            player.sendSystemMessage((Component)ollamaMessage);
-            BlockPos safeSpawnPos = ModEvents.findNearestLand((ServerLevel)level2, (BlockPos)player.blockPosition());
-            ((EntityType)ModEntities.BOX_ENTITY.get()).spawn(level2, safeSpawnPos, MobSpawnType.MOB_SUMMONED);
-            data.hasSpawnedEntity = true;
-            data.setDirty();
-        }
-    }
+    // ------------------------------------------------------------------ helpers
 
-    @SubscribeEvent
-    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        boolean hasFlashlight;
-        if (event.getEntity().level().isClientSide) {
-            return;
-        }
-        Player player = event.getEntity();
-        if (verityEntity != null && verityEntity.getOwnerUUID().isPresent() && player.getUUID().equals(verityEntity.getOwnerUUID().get())) {
-            ItemStack stack2 = new ItemStack((ItemLike)ModItems.VERITY_ITEM.get());
-            CompoundTag itemNbt = new CompoundTag();
-            verityEntity.saveWithoutId(itemNbt);
-            itemNbt.putString("VerityVariant", verityEntity.getVariant());
-            itemNbt.putString("VerityName", (String)VerityConfig.VERITY_CUSTOM_NAME.get());
-            stack2.set(DataComponents.CUSTOM_DATA, CustomData.of(itemNbt));
-            String name = (String)VerityConfig.VERITY_CUSTOM_NAME.get();
-            if (!((String)name).endsWith("\u2122")) {
-                name = (String)name + "\u2122";
-            }
-            stack2.set(DataComponents.CUSTOM_NAME, Component.literal(name));
-            player.getInventory().add(stack2);
-            hasSpawned = false;
-            verityEntity.discard();
-        }
-        boolean bl = hasFlashlight = player.getInventory().items.stream().anyMatch(stack -> stack.is((Item)ModItems.FLASHLIGHT.get())) || player.getInventory().offhand.stream().anyMatch(stack -> stack.is((Item)ModItems.FLASHLIGHT.get()));
-        if (!hasFlashlight) {
-            player.getInventory().add(new ItemStack((ItemLike)ModItems.FLASHLIGHT.get()));
-        }
-    }
-
+    /** Finds dry land near {@code center}, at least 3 blocks away, preferring the closest spot. */
     private static BlockPos findNearestLand(ServerLevel level, BlockPos center) {
         int radius = 15;
-        BlockPos bestPos = null;
-        double shortestDist = Double.MAX_VALUE;
-        for (int x = -radius; x <= radius; ++x) {
-            for (int z = -radius; z <= radius; ++z) {
-                double dist;
-                BlockPos searchPos = center.offset(x, 0, z);
-                BlockPos topPos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, searchPos);
-                BlockPos groundPos = topPos.below();
-                BlockState groundState = level.getBlockState(groundPos);
-                if (!groundState.getFluidState().isEmpty() || !((dist = center.distSqr((Vec3i)topPos)) > 3.0) || !(dist < shortestDist)) continue;
-                shortestDist = dist;
-                bestPos = topPos;
-            }
-        }
-        if (bestPos == null) {
-            return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(3, 0, 3));
-        }
-        return bestPos;
-    }
-
-    @SubscribeEvent
-    public static void onPlayerBlockInteract(PlayerInteractEvent.RightClickBlock event) {
-        InteractionHand hand;
-        Player player = event.getEntity();
-        ItemStack stack = player.getItemInHand(hand = event.getHand());
-        if (stack.getItem() == ModItems.VERITY_ITEM.get()) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.sidedSuccess((boolean)event.getLevel().isClientSide()));
-            String name = (String)VerityConfig.VERITY_CUSTOM_NAME.get();
-            if (!event.getLevel().isClientSide()) {
-                Direction face = event.getFace();
-                BlockPos spawnPos = face != null ? event.getPos().relative(face) : event.getPos().above();
-                ServerLevel level = (ServerLevel)event.getLevel();
-                if (!level.getBlockState(spawnPos).isAir()) {
-                    event.setCanceled(true);
-                    return;
-                }
-                String variantToSpawn = "default";
-                CompoundTag tagData = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-                if (tagData.contains("VerityVariant")) {
-                    variantToSpawn = tagData.getString("VerityVariant");
-                }
-                player.swing(hand);
-                stack.shrink(1);
-                player.level().playSound((Player)null, player.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 1.0f, 0.8f);
-                VerityEntity spawnedVerity = (VerityEntity)((EntityType)ModEntities.VERITY_ENTITY.get()).spawn(level, spawnPos, MobSpawnType.MOB_SUMMONED);
-                if (spawnedVerity != null) {
-                    spawnedVerity.setVariant(variantToSpawn);
-                    spawnedVerity.getPersistentData().putBoolean("WasThrown", false);
-                    if (tagData.contains("VerityName")) {
-                        spawnedVerity.setCustomName(Component.literal(tagData.getString("VerityName")));
-                        spawnedVerity.setCustomNameVisible(true);
-                    }
-                }
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerChat(ServerChatEvent event) {
-        if (!hasSpawned) {
-            return;
-        }
-        String message = event.getMessage().getString();
-        if (((Boolean)VerityConfig.REQUIRE_VERITY.get()).booleanValue() && !message.toLowerCase().contains(((String)VerityConfig.VERITY_CUSTOM_NAME.get()).toLowerCase())) {
-            return;
-        }
-        ServerPlayer player = event.getPlayer();
-        idleChatTimer = 2400 + RandomSource.create().nextInt(2400);
-        if (verityEntity == null || verityEntity.isRemoved()) {
-            return;
-        }
-        verityEntity.startTalking(80);
-        String finalMessage = "<" + player.getName().getString() + "> " + message;
-        AiManager.queryAI(verityEntity, finalMessage, player);
-    }
-
-    private static boolean isInventoryFull(Player player) {
-        for (int i = 0; i < player.getInventory().items.size(); ++i) {
-            if (!((ItemStack)player.getInventory().items.get(i)).isEmpty()) continue;
-            return false;
-        }
-        return true;
-    }
-
-    private static String findNearestOre(ServerPlayer player, String type) {
-        int r = 32;
-        BlockPos center = player.blockPosition();
-        BlockPos min = center.offset(-r, -r, -r);
-        BlockPos max = center.offset(r, r, r);
         BlockPos best = null;
-        double bestDist = Double.MAX_VALUE;
-        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
-            double dist;
-            boolean match;
-            if (center.distSqr((Vec3i)pos) > (double)(r * r)) continue;
-            BlockState state = player.level().getBlockState(pos);
-            if (!(match = (switch (type.toLowerCase()) {
-                case "diamond" -> state.is(BlockTags.DIAMOND_ORES);
-                case "iron" -> state.is(BlockTags.IRON_ORES);
-                case "gold" -> state.is(BlockTags.GOLD_ORES);
-                case "coal" -> state.is(BlockTags.COAL_ORES);
-                case "emerald" -> state.is(BlockTags.EMERALD_ORES);
-                case "lapis" -> state.is(BlockTags.LAPIS_ORES);
-                case "redstone" -> state.is(BlockTags.REDSTONE_ORES);
-                case "copper" -> state.is(BlockTags.COPPER_ORES);
-                default -> false;
-            })) || !((dist = center.distSqr((Vec3i)pos)) < bestDist)) continue;
-            bestDist = dist;
-            best = pos.immutable();
+        double shortest = Double.MAX_VALUE;
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                BlockPos column = center.offset(x, 0, z);
+                BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+                BlockState ground = level.getBlockState(top.below());
+                if (!ground.getFluidState().isEmpty()) {
+                    continue;
+                }
+                double dist = center.distSqr((Vec3i) top);
+                if (dist <= 3.0 || dist >= shortest) {
+                    continue;
+                }
+                shortest = dist;
+                best = top;
+            }
         }
-        if (best == null) {
-            return "No " + type + " ore found nearby.";
-        }
-        return type + " ore at X=" + best.getX() + " Y=" + best.getY() + " Z=" + best.getZ();
+        return best != null ? best
+                : level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(3, 0, 3));
     }
 
-    public static void send(ServerPlayer player, Component msg) {
-        if (msg.getString().length() > 1500) {
-            msg = (Component)Component.literal(msg.getString().substring(0, 1500) + "...");
-        }
+    /** Sends a (possibly trimmed) Verity line to the chat, honoring immersive mode. */
+    public static void send(ServerPlayer player, Component message) {
         ModTriggers.TALK_TRIGGER.get().trigger(player);
-        if (((Boolean)VerityConfig.IMMERSIVE_MODE.get()).booleanValue()) {
+        if (VerityConfig.IMMERSIVE_MODE.get()) {
             return;
         }
-        player.getServer().getPlayerList().broadcastSystemMessage((Component)Component.literal("<" + (String)VerityConfig.VERITY_CUSTOM_NAME.get() + "> ").append(msg), false);
-    }
-
-    public static void send(ServerPlayer player, String msg) {
-        send(player, (Component)Component.literal(msg));
-    }
-
-    private static String extractJson(String raw) {
-        int start = raw.indexOf(123);
-        int end = raw.lastIndexOf(125);
-        if (start != -1 && end != -1 && end >= start) {
-            return raw.substring(start, end + 1);
+        String text = message.getString();
+        if (text.length() > 1500) {
+            text = text.substring(0, 1500) + "...";
         }
-        return raw;
+        player.getServer().getPlayerList().broadcastSystemMessage(
+                Component.literal("<" + VerityConfig.VERITY_CUSTOM_NAME.get() + "> ")
+                        .append(Component.literal(text)), false);
     }
 
-    static {
-        ENTITY_RADIUS = 32.0;
-        verityEntity = null;
-        HURT_COOLDOWN = new HashMap();
-        transformFollowingDay = false;
-        followPlayer = false;
-        idleChatTimer = 3600;
-        lonelinessTimer = 3000;
-        isMonstrous = false;
-        PENDING_TASKS = Collections.synchronizedList(new ArrayList());
-        ACTIVE_TASKS = new ArrayList();
+    public static void send(ServerPlayer player, String message) {
+        send(player, Component.literal(message));
     }
 
+    private static final class ScheduledTask {
+        private final Runnable task;
+        private int ticksRemaining;
 
-    private static class ScheduledTask {
-        final Runnable task;
-        int ticksRemaining;
-
-        ScheduledTask(Runnable task, int ticksRemaining) {
+        private ScheduledTask(Runnable task, int ticksRemaining) {
             this.task = task;
             this.ticksRemaining = ticksRemaining;
         }
     }
-
 }

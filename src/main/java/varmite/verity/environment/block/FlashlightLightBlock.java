@@ -1,30 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.world.level.BlockGetter
- *  net.minecraft.world.level.LevelAccessor
- *  net.minecraft.world.level.LevelReader
- *  net.minecraft.world.level.block.Block
- *  net.minecraft.world.level.block.RenderShape
- *  net.minecraft.world.level.block.SimpleWaterloggedBlock
- *  net.minecraft.world.level.block.state.BlockBehaviour$Properties
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.StateDefinition$Builder
- *  net.minecraft.world.level.block.state.properties.BlockStateProperties
- *  net.minecraft.world.level.block.state.properties.BooleanProperty
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.minecraft.world.level.material.Fluid
- *  net.minecraft.world.level.material.FluidState
- *  net.minecraft.world.level.material.Fluids
- *  net.minecraft.world.level.material.PushReaction
- *  net.minecraft.world.phys.shapes.CollisionContext
- *  net.minecraft.world.phys.shapes.Shapes
- *  net.minecraft.world.phys.shapes.VoxelShape
- *  varmite.verity.environment.block.FlashlightLightBlock
- */
 package varmite.verity.environment.block;
 
 import net.minecraft.core.BlockPos;

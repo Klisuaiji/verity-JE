@@ -31,7 +31,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import varmite.verity.entity.VerityState;
+import varmite.verity.event.ModEvents;
+import varmite.verity.entity.verity.VerityEntity;
 import varmite.verity.event.WorldSpawnData;
 
 public class LLMUtility {
@@ -164,14 +165,15 @@ public class LLMUtility {
             }
         }
 
-        if (foundItem != null && foundItem != Items.AIR && VerityState.verityEntity != null) {
+        VerityEntity verity = ModEvents.getVerity();
+        if (foundItem != null && foundItem != Items.AIR && verity != null) {
             if (canDropItem(foundItem)) {
                 ItemStack dropStack = new ItemStack((ItemLike) foundItem, count);
                 ItemEntity droppedItem = new ItemEntity(
                         player.level(),
-                        VerityState.verityEntity.getX(),
-                        VerityState.verityEntity.getY(),
-                        VerityState.verityEntity.getZ(),
+                        verity.getX(),
+                        verity.getY(),
+                        verity.getZ(),
                         dropStack);
                 player.level().addFreshEntity(droppedItem);
                 return "Successfully dropped " + count + " of " + foundItem.getDescription().getString();

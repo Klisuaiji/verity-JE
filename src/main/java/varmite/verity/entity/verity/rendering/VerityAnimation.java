@@ -1,9 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  varmite.verity.entity.verity.rendering.VerityAnimation
- */
 package varmite.verity.entity.verity.rendering;
 
 /*

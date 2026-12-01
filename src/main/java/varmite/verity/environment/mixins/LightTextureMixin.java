@@ -1,21 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.blaze3d.platform.NativeImage
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.player.LocalPlayer
- *  net.minecraft.client.renderer.LightTexture
- *  net.minecraft.client.renderer.texture.DynamicTexture
- *  net.minecraft.world.effect.MobEffects
- *  org.spongepowered.asm.mixin.Mixin
- *  org.spongepowered.asm.mixin.Shadow
- *  org.spongepowered.asm.mixin.injection.At
- *  org.spongepowered.asm.mixin.injection.Inject
- *  org.spongepowered.asm.mixin.injection.callback.CallbackInfo
- *  varmite.verity.VerityConfig
- *  varmite.verity.environment.mixins.LightTextureMixin
- */
 package varmite.verity.environment.mixins;
 
 import com.mojang.blaze3d.platform.NativeImage;
@@ -38,11 +20,12 @@ public class LightTextureMixin {
 
     @Inject(method={"updateLightTexture"}, at={@At(value="INVOKE", target="Lnet/minecraft/client/renderer/texture/DynamicTexture;upload()V")})
     private void verity_trueDarkness(float partialTicks, CallbackInfo ci) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && player.hasEffect(MobEffects.NIGHT_VISION)) {
+        // Night vision must win over "true darkness", otherwise the potion does nothing.
+        if (!VerityConfig.TRUE_DARKNESS.get()) {
             return;
         }
-        if (!((Boolean)VerityConfig.TRUE_DARKNESS.get()).booleanValue() && player != null) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || player.hasEffect(MobEffects.NIGHT_VISION)) {
             return;
         }
         NativeImage image = this.lightTexture.getPixels();

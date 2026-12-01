@@ -1,10 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  varmite.verity.client.DynamicLightManager
- *  varmite.verity.client.DynamicLightManager$Beam
- */
 package varmite.verity.client;
 
 import java.util.Collections;

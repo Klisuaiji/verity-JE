@@ -6,7 +6,8 @@
   "refmap": "verity.refmap.json",
   "client": [
     "LightTextureMixin",
-    "TitleScreenMixin"
+    "MixinEntityRenderer",
+    "MixinLevelRenderer"
   ],
   "injectors": {
     "defaultRequire": 1

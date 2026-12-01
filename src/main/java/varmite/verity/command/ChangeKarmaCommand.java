@@ -1,43 +1,35 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  com.mojang.brigadier.CommandDispatcher
- *  com.mojang.brigadier.arguments.ArgumentType
- *  com.mojang.brigadier.arguments.IntegerArgumentType
- *  com.mojang.brigadier.builder.LiteralArgumentBuilder
- *  com.mojang.brigadier.context.CommandContext
- *  net.minecraft.commands.CommandSourceStack
- *  net.minecraft.commands.Commands
- *  net.minecraft.network.chat.Component
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  varmite.verity.command.ChangeKarmaCommand
- *  varmite.verity.event.ModEvents
- */
 package varmite.verity.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import varmite.verity.event.ModEvents;
 
-public class ChangeKarmaCommand {
+/**
+ * {@code /changekarma <value>} — operator-only utility used while debugging karma driven
+ * behaviour (box drops, HUD thresholds, expression changes).
+ *
+ * <p>Command handlers already run on the server thread, so the value is applied directly
+ * instead of being re-scheduled through {@code MinecraftServer#execute}.
+ */
+public final class ChangeKarmaCommand {
+
+    private ChangeKarmaCommand() {
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("changekarma").requires(source -> source.hasPermission(2)).then(Commands.argument("karma", IntegerArgumentType.integer(0, 20)).executes(context -> {
-            ServerPlayer player = ((CommandSourceStack)context.getSource()).getPlayerOrException();
-            ServerLevel serverLevel = player.serverLevel();
-            serverLevel.getServer().execute(() -> ModEvents.setAndSyncKarma((ServerLevel)serverLevel, (float)IntegerArgumentType.getInteger((CommandContext)context, (String)"karma")));
-            ((CommandSourceStack)context.getSource()).sendSuccess(() -> Component.literal(("Karma updated to " + IntegerArgumentType.getInteger((CommandContext)context, (String)"karma") + ".")), false);
-            return 1;
-        })));
+        dispatcher.register(Commands.literal("changekarma")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.argument("karma", IntegerArgumentType.integer((int) ModEvents.KARMA_MIN, (int) ModEvents.KARMA_MAX))
+                        .executes(context -> {
+                            int karma = IntegerArgumentType.getInteger(context, "karma");
+                            // Apply the new value and push it to every connected client,
+                            // then echo it back to whoever ran the command.
+                            ModEvents.setAndSyncKarma(context.getSource().getLevel(), (float) karma);
+                            context.getSource().sendSuccess(() -> Component.literal("Karma updated to " + karma + "."), false);
+                            return 1;
+                        })));
     }
 }
-

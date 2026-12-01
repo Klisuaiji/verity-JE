@@ -1,90 +1,109 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.client.gui.screens.Screen
- *  net.minecraft.client.resources.sounds.SimpleSoundInstance
- *  net.minecraft.client.resources.sounds.SoundInstance
- *  net.minecraft.network.chat.Component
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  varmite.verity.client.IntroVideoScreen
- */
 package varmite.verity.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import varmite.verity.Verity;
 
-public class IntroVideoScreen
-extends Screen {
-    private static final int TOTAL_FRAMES = 248;
+/**
+ * Plays the bundled intro movie ({@code assets/verity/textures/intro/frame_XXXX.png})
+ * at 24 fps with its own audio track, then returns to the previous screen.
+ *
+ * <p>Frames are numbered from {@code 0000}, so the frame index is zero based. The music
+ * volume is temporarily muted and restored on exit — the earlier version saved the muted
+ * value into {@code options.txt}, which silently disabled music forever.
+ */
+public class IntroVideoScreen extends Screen {
+    private static final ResourceLocation AUDIO_ID =
+            ResourceLocation.fromNamespaceAndPath(Verity.MOD_ID, "intro_video_audio");
     private static final int FPS = 24;
+    /** frame_0000.png .. frame_0248.png */
+    private static final int TOTAL_FRAMES = 249;
+    private static final float ASPECT = 16.0F / 9.0F;
+
     private final Screen previousScreen;
-    private long startTime = 0L;
-    private boolean videoStarted = false;
+    private long startTime;
+    private boolean videoStarted;
+    private double previousMusicVolume = -1.0;
 
     public IntroVideoScreen(Screen previousScreen) {
-        super((Component)Component.translatable("verity.msg.intro_video"));
+        super(Component.translatable("verity.msg.intro_video"));
         this.previousScreen = previousScreen;
     }
 
+    @Override
     protected void init() {
         super.init();
-        if (!this.videoStarted) {
-            this.startTime = System.currentTimeMillis();
-            ResourceLocation soundId = ResourceLocation.fromNamespaceAndPath((String)"verity", (String)"intro_video_audio");
-            SoundEvent event = SoundEvent.createVariableRangeEvent(soundId);
-            this.minecraft.getSoundManager().play((SoundInstance)SimpleSoundInstance.forUI((SoundEvent)event, (float)1.0f, (float)1.0f));
-            Minecraft mc = Minecraft.getInstance();
-            mc.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(Double.valueOf(0.0));
-            mc.options.save();
-            this.videoStarted = true;
+        if (this.videoStarted) {
+            return;
         }
+        this.startTime = System.currentTimeMillis();
+        SoundEvent audio = SoundEvent.createVariableRangeEvent(AUDIO_ID);
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(audio, 1.0F, 1.0F));
+        Minecraft client = Minecraft.getInstance();
+        this.previousMusicVolume = client.options.getSoundSourceVolume(SoundSource.MUSIC);
+        client.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(0.0);
+        this.videoStarted = true;
     }
 
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        long elapsedMillis = System.currentTimeMillis() - this.startTime;
-        int currentFrame = (int)(elapsedMillis * 24L / 1000L) + 1;
-        if (currentFrame > TOTAL_FRAMES) {
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        int frame = (int) ((System.currentTimeMillis() - this.startTime) * FPS / 1000L);
+        if (frame >= TOTAL_FRAMES) {
             this.skip();
             return;
         }
-        String path = String.format("textures/intro/frame_%04d.png", currentFrame);
-        ResourceLocation frameLoc = ResourceLocation.fromNamespaceAndPath((String)"verity", (String)path);
-        float aspect = 1.7777778f;
-        int drawW = this.width;
-        int drawH = (int)((float)this.width / aspect);
-        if (drawH > this.height) {
-            drawH = this.height;
-            drawW = (int)((float)this.height * aspect);
+        ResourceLocation frameTexture = ResourceLocation.fromNamespaceAndPath(
+                Verity.MOD_ID, String.format("textures/intro/frame_%04d.png", frame));
+        int drawWidth = this.width;
+        int drawHeight = (int) (this.width / ASPECT);
+        if (drawHeight > this.height) {
+            drawHeight = this.height;
+            drawWidth = (int) (this.height * ASPECT);
         }
-        int drawX = (this.width - drawW) / 2;
-        int drawY = (this.height - drawH) / 2;
-        guiGraphics.blit(frameLoc, drawX, drawY, 0.0f, 0.0f, drawW, drawH, drawW, drawH);
+        graphics.blit(frameTexture, (this.width - drawWidth) / 2, (this.height - drawHeight) / 2,
+                0.0F, 0.0F, drawWidth, drawHeight, drawWidth, drawHeight);
     }
 
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
+        if (keyCode == 256) { // ESC
             this.skip();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
+    @Override
+    public void onClose() {
+        this.skip();
+    }
+
+    @Override
+    public void removed() {
+        this.restoreMusicVolume();
+        super.removed();
+    }
+
+    /** Stops the audio, restores the music volume and returns to the previous screen. */
     private void skip() {
-        this.minecraft.getSoundManager().stop(ResourceLocation.fromNamespaceAndPath((String)"verity", (String)"intro_video_audio"), SoundSource.MASTER);
+        this.minecraft.getSoundManager().stop(AUDIO_ID, SoundSource.MASTER);
+        this.restoreMusicVolume();
         this.minecraft.setScreen(this.previousScreen);
     }
-}
 
+    private void restoreMusicVolume() {
+        if (this.previousMusicVolume < 0.0) {
+            return;
+        }
+        Minecraft client = Minecraft.getInstance();
+        client.options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(this.previousMusicVolume);
+        this.previousMusicVolume = -1.0;
+    }
+}

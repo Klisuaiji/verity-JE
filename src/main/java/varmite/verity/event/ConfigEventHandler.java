@@ -1,35 +1,37 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.Minecraft
- *  net.neoforged.bus.api.SubscribeEvent
- *  net.neoforged.fml.common.EventBusSubscriber
- *  net.neoforged.fml.common.EventBusSubscriber
- *  net.neoforged.fml.event.config.ModConfigEvent$Reloading
- *  varmite.verity.VerityConfig
- *  varmite.verity.event.ConfigEventHandler
- */
 package varmite.verity.event;
-import net.neoforged.fml.common.EventBusSubscriber;
 
 import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import varmite.verity.Verity;
 import varmite.verity.VerityConfig;
 
-@EventBusSubscriber(modid="verity", bus=EventBusSubscriber.Bus.MOD)
-public class ConfigEventHandler {
+/**
+ * Re-bakes client render state after the config is edited in-game.
+ *
+ * <p>Client-only on purpose: this handler touches {@code Minecraft}, which does not exist
+ * on a dedicated server. The mod config is COMMON, so the event also fires server-side.
+ */
+@EventBusSubscriber(modid = Verity.MOD_ID, value = Dist.CLIENT)
+public final class ConfigEventHandler {
+    private ConfigEventHandler() {
+    }
+
     @SubscribeEvent
     public static void onConfigReload(ModConfigEvent.Reloading event) {
-        if (Minecraft.getInstance().player == null) {
+        if (event.getConfig().getSpec() != VerityConfig.SPEC) {
             return;
         }
-        if (event.getConfig().getSpec() == VerityConfig.SPEC) {
-            Minecraft.getInstance().execute(() -> Minecraft.getInstance().levelRenderer.allChanged());
-            System.out.println("Your mod config was saved and reloaded!");
-        }
+        Minecraft minecraft = Minecraft.getInstance();
+        // The colour hue and the true-darkness lightmap are baked into render state,
+        // so every chunk section and render type has to be rebuilt.
+        minecraft.execute(() -> {
+            if (minecraft.levelRenderer != null) {
+                minecraft.levelRenderer.allChanged();
+            }
+        });
+        Verity.LOGGER.debug("Verity config reloaded; client render state invalidated");
     }
 }
-
