@@ -82,6 +82,30 @@ Known limitations, kept intentionally rather than hidden:
 - A few in-game lines are still hard-coded English strings instead of translation keys.
 - API keys are stored in the world-agnostic common config; on a server, every client
   and the server must agree on the AI configuration.
+- Client-side rendering (GeckoLib models, HUD, config screen, voice playback) is
+  verified by compilation and by the resource comparison below, not by a live client
+  session.
+
+### Verification against the original release
+
+The 1.20.1 original (`verity-6.0.0.jar`, CurseForge file 9300987) was downloaded and
+used as the reference for the final pass:
+
+- 313 resource files under `assets/verity` are byte-for-byte identical; the 11 files
+  that differ (`sounds.json`, `lang/en_us.json`, the animation/geo/mesh and item model
+  JSONs) are only reformatted — a normalised JSON diff is empty.
+- `sounds.json`, `lang/en_us.json`, `prompts/verity.xml`, all nine advancement JSONs
+  and the three structure NBTs match the original.
+- The 1.20 data directories (`advancements/`, `structures/`, `tags/items`) are the
+  same files under their 1.21 names (`advancement/`, `structure/`, `tags/item`).
+- The original class inventory was compared against this port. Everything horror
+  related is present: the window silhouette, the ring-distance demon spawn, the
+  day-2 world sweep, the "don't do that" item-destruction reactions (fire, explosion,
+  cactus), the demon stare/hunt transformation, the pleading dialogue, and the
+  "you left me alone" abandonment scene (restored in this pass, now driven by the real
+  karma value instead of the original's private counter).
+- Two AI actions that were missing from the earlier port, `blast_monsters` and
+  `place_torch`, are restored.
 
 ## Requirements
 

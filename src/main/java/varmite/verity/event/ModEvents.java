@@ -272,6 +272,7 @@ public class ModEvents {
         transformFollowingDay = false;
         timeWillSpawn = 0L;
         HURT_COOLDOWN.clear();
+        VerityAbandonmentTracker.clear();
         synchronized (PENDING_TASKS) {
             PENDING_TASKS.clear();
         }

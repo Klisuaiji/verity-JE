@@ -40,6 +40,7 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ClipContext;
@@ -397,6 +398,47 @@ public class Tools {
     @Tool("drop an item using a item ID")
     String drop_item(String item_id, int count) {
         return this.serverCall(() -> LLMUtility.drop_item(this.player, item_id, count));
+    }
+
+    // ------------------------------------------------------------- protection
+
+    @Tool("Knock back every hostile monster within 8 blocks of the player. "
+            + "Use when the player is attacked or asks for protection.")
+    String blast_monsters() {
+        return this.serverCall(() -> {
+            ServerLevel level = this.player.serverLevel();
+            List<Monster> monsters = level.getEntitiesOfClass(
+                    Monster.class,
+                    this.player.getBoundingBox().inflate(8.0),
+                    Entity::isAlive);
+            if (monsters.isEmpty()) {
+                return "No monsters close enough to blast.";
+            }
+            // Push every monster radially away from the player, then play a heavy impact.
+            for (Monster monster : monsters) {
+                Vec3 offset = monster.position().subtract(this.player.position());
+                double length = Math.max(1.0E-4, Math.sqrt(offset.x * offset.x + offset.z * offset.z));
+                monster.knockback(1.5, offset.x / length, offset.z / length);
+            }
+            level.playSound(null, this.player.blockPosition(), net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(),
+                    SoundSource.PLAYERS, 0.8F, 1.2F);
+            return monsters.size() + " monsters away from the player!";
+        });
+    }
+
+    @Tool("Place a torch block on the ground where the player stands to light the area. "
+            + "To hand the player torch items use drop_item instead.")
+    String place_torch() {
+        return this.serverCall(() -> {
+            ServerLevel level = this.player.serverLevel();
+            BlockPos pos = this.player.blockPosition();
+            // Only replace air/plants, never a solid block the player is standing inside.
+            if (!level.getBlockState(pos).canBeReplaced()) {
+                return "Cannot place a torch here.";
+            }
+            level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.TORCH.defaultBlockState());
+            return "Placed a torch at the player's feet.";
+        });
     }
 
     // -------------------------------------------------------------- movement

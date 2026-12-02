@@ -56,6 +56,23 @@ AI 伙伴带进你的 Minecraft 世界的模组。本仓库的代码由原作者
   解压到 `config/verity/`。
 - 仍有少量游戏内台词是硬编码英文字符串，未走语言文件。
 - API Key 存在与存档无关的 common 配置中；服务器上所有客户端与服务端需配置一致。
+- 客户端表现（GeckoLib 模型、HUD、配置界面、语音播放）由编译与下述资源比对验证，
+  未做真实客户端进服测试。
+
+### 与原版的最终比对
+
+以 1.20.1 原版 `verity-6.0.0.jar`（CurseForge file 9300987）为参照做最终校验：
+
+- `assets/verity` 下 313 个资源文件逐字节一致；其余 11 个（`sounds.json`、`lang/en_us.json`、
+  动画/geo/mesh 与物品模型 JSON）只是排版不同，归一化后 JSON 差异为空。
+- `sounds.json`、`lang/en_us.json`、`prompts/verity.xml`、全部 9 个成就 JSON、3 个结构 NBT
+  均与原版一致。
+- 1.20 的数据目录（`advancements/`、`structures/`、`tags/items`）就是 1.21 下
+  `advancement/`、`structure/`、`tags/item` 中的同一批文件。
+- 类清单已与原版逐项比对，恐怖向内容全部保留：窗外剪影、环形距离刷恶魔、第二天的世界清场、
+  物品被烧/炸/仙人掌毁掉时的 “DO NOT DO THAT” 反应、恶魔凝视后转为猎杀、哀求对话，以及
+  “你把我一个人丢下” 的弃养剧情（本轮补回，改用真实业力值而非原版私有计数器）。
+- 早期移植缺失的两个 AI 动作 `blast_monsters`、`place_torch` 已补回。
 
 ## 环境要求
 

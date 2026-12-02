@@ -147,20 +147,15 @@ public final class DemonWindowSpawner {
     }
 
     /**
-     * Moves the world clock to midnight, but only while it is still daytime.
+     * Forces the world clock to midnight, exactly like the upstream script does.
      *
-     * <p>The upstream script forces {@code 18000} unconditionally, which rewinds the whole
-     * world clock for everyone whenever a player triggers the scare. Restricting the jump to
-     * daytime keeps the intended "it is suddenly pitch black" effect without pinning the
-     * world at midnight for repeated triggers.
+     * <p>This is intentional horror pacing: the scare is only allowed to fire once per player, and
+     * it yanks the world into pitch darkness so the silhouette in the window is the only thing
+     * visible. Do not "optimise" this into a conditional jump — the sudden night is the point.
      */
     private static void pushToMidnight(Level level) {
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        long timeOfDay = serverLevel.dayTime() % 24000L;
-        if (timeOfDay < NIGHT_START) {
-            serverLevel.setDayTime(serverLevel.dayTime() - timeOfDay + 18000L);
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.setDayTime(18000L);
         }
     }
 }

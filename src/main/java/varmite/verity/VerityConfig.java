@@ -101,8 +101,8 @@ public final class VerityConfig {
         KILL_WILDLIFE = builder.comment("Verity randomly erases passive animals.").define("killWildlife", true);
         KILL_VILLAGERS = builder.comment("Verity erases villagers while in the demon form.")
                 .define("killVillagers", true);
-        CLEAR_PEACEFUL_MOBS = builder.comment("Clear passive mobs around the player when Verity turns hostile.")
-                .define("clearPeacefulMobs", false);
+        CLEAR_PEACEFUL_MOBS = builder.comment("Clear passive mobs around the player when Verity turns hostile (upstream behaviour).")
+                .define("clearPeacefulMobs", true);
         SHOW_VERITYS_KARMA = builder.comment("Show the karma bar next to the hotbar.").define("showKarma", true);
         IMMERSIVE_MODE = builder.comment("Hide all Verity UI and chat lines.").define("immersiveMode", false);
         builder.pop();
