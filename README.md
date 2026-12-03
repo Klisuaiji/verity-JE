@@ -95,7 +95,9 @@ used as the reference for the final pass:
   that differ (`sounds.json`, `lang/en_us.json`, the animation/geo/mesh and item model
   JSONs) are only reformatted — a normalised JSON diff is empty.
 - `sounds.json`, `lang/en_us.json`, `prompts/verity.xml`, all nine advancement JSONs
-  and the three structure NBTs match the original.
+  and the three structure NBTs match the original. The original jar contains no
+  `.yml`/`.yaml` file at all — its only AI prompt/config resource is
+  `prompts/verity.xml`, which is byte-identical here.
 - The 1.20 data directories (`advancements/`, `structures/`, `tags/items`) are the
   same files under their 1.21 names (`advancement/`, `structure/`, `tags/item`).
 - The original class inventory was compared against this port. Everything horror
@@ -106,6 +108,16 @@ used as the reference for the final pass:
   karma value instead of the original's private counter).
 - Two AI actions that were missing from the earlier port, `blast_monsters` and
   `place_torch`, are restored.
+- Speech to text was re-checked against the original's `TTSHandler.transcribeAudio`.
+  The port was missing three of its details, all restored: the multipart `prompt`
+  ("Verity, Minecraft, player, entity, helper, companion") and `temperature` fields,
+  the `audio/transcriptions` URL join, and `sanitizeTranscript`, which repairs the
+  names Whisper mishears ("varity"/"verify" → "Verity"). A second bug was port-only:
+  `SherpaBridge` looked the sherpa builder setters up on the config class instead of
+  the `Builder`, so `createRecognizer`/`createTts` always returned null and both
+  local STT and local TTS silently fell back to "no audio". The bridge now resolves
+  every setter against its receiver; a round trip (bundled Piper voice → 16 kHz PCM
+  → bundled `tiny.en`) transcribes back correctly.
 
 ## Requirements
 

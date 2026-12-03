@@ -1,5 +1,7 @@
 package varmite.verity.entity.AI;
 
+import java.lang.reflect.Method;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -9,6 +11,10 @@ import org.slf4j.LoggerFactory;
  * jars on the classpath; all access to that library happens reflectively here
  * so that, when the native engine is absent at runtime, voice features simply
  * degrade instead of crashing the mod.
+ *
+ * <p>The sherpa builders are {@code XxxConfig.Builder}; their setters are
+ * declared on the Builder, not on the config class, so every setter has to be
+ * resolved against the receiver's own class.
  */
 public final class SherpaBridge {
     private static final Logger LOGGER = LoggerFactory.getLogger(SherpaBridge.class);
@@ -27,31 +33,57 @@ public final class SherpaBridge {
         }
     }
 
+    // ---------------------------------------------------------------- reflection helpers
+
+    private static Object call(Object target, String name, Class<?> paramType, Object arg) throws Exception {
+        Method m = target.getClass().getMethod(name, paramType);
+        return m.invoke(target, arg);
+    }
+
+    private static Object callStr(Object target, String name, String arg) throws Exception {
+        return call(target, name, String.class, arg);
+    }
+
+    private static Object callInt(Object target, String name, int arg) throws Exception {
+        return call(target, name, int.class, arg);
+    }
+
+    private static Object callBool(Object target, String name, boolean arg) throws Exception {
+        return call(target, name, boolean.class, arg);
+    }
+
+    private static Object callNoArg(Object target, String name) throws Exception {
+        return target.getClass().getMethod(name).invoke(target);
+    }
+
+    private static Object builder(String configName) throws Exception {
+        Class<?> c = Class.forName(PKG + configName);
+        return c.getMethod("builder").invoke(null);
+    }
+
     // ---------------------------------------------------------------- STT
 
     public static Object createRecognizer(String encoder, String decoder, String tokens, int numThreads) {
         try {
-            Class<?> whisper = Class.forName(PKG + "OfflineWhisperModelConfig");
-            Object w = whisper.getMethod("builder").invoke(null);
-            w = whisper.getMethod("setEncoder", String.class).invoke(w, encoder);
-            w = whisper.getMethod("setDecoder", String.class).invoke(w, decoder);
-            w = whisper.getMethod("build").invoke(w);
+            Object w = builder("OfflineWhisperModelConfig");
+            w = callStr(w, "setEncoder", encoder);
+            w = callStr(w, "setDecoder", decoder);
+            w = callNoArg(w, "build");
 
-            Class<?> model = Class.forName(PKG + "OfflineModelConfig");
-            Object m = model.getMethod("builder").invoke(null);
-            m = model.getMethod("setWhisper", whisper).invoke(m, w);
-            m = model.getMethod("setTokens", String.class).invoke(m, tokens);
-            m = model.getMethod("setNumThreads", int.class).invoke(m, numThreads);
-            m = model.getMethod("setDebug", boolean.class).invoke(m, false);
-            m = model.getMethod("build").invoke(m);
+            Object m = builder("OfflineModelConfig");
+            m = call(m, "setWhisper", Class.forName(PKG + "OfflineWhisperModelConfig"), w);
+            m = callStr(m, "setTokens", tokens);
+            m = callInt(m, "setNumThreads", numThreads);
+            m = callBool(m, "setDebug", false);
+            m = callNoArg(m, "build");
 
-            Class<?> cfg = Class.forName(PKG + "OfflineRecognizerConfig");
-            Object c = cfg.getMethod("builder").invoke(null);
-            c = cfg.getMethod("setOfflineModelConfig", model).invoke(c, m);
-            c = cfg.getMethod("build").invoke(c);
+            Object c = builder("OfflineRecognizerConfig");
+            c = call(c, "setOfflineModelConfig", Class.forName(PKG + "OfflineModelConfig"), m);
+            c = callNoArg(c, "build");
 
+            Class<?> cfgClass = Class.forName(PKG + "OfflineRecognizerConfig");
             Class<?> rec = Class.forName(PKG + "OfflineRecognizer");
-            return rec.getConstructor(cfg).newInstance(c);
+            return rec.getConstructor(cfgClass).newInstance(c);
         } catch (Throwable t) {
             LOGGER.error("[Verity] Failed to build Sherpa-ONNX recognizer", t);
             return null;
@@ -61,12 +93,12 @@ public final class SherpaBridge {
     public static String recognize(Object recognizer, float[] samples, int sampleRate) {
         try {
             Class<?> rec = recognizer.getClass();
-            Object stream = rec.getMethod("createStream").invoke(recognizer);
+            Object stream = callNoArg(recognizer, "createStream");
             Class<?> streamCls = stream.getClass();
             streamCls.getMethod("acceptWaveform", float[].class, int.class).invoke(stream, samples, sampleRate);
             rec.getMethod("decode", streamCls).invoke(recognizer, stream);
             Object result = rec.getMethod("getResult", streamCls).invoke(recognizer, stream);
-            String text = (String) result.getClass().getMethod("getText").invoke(result);
+            String text = (String) callNoArg(result, "getText");
             streamCls.getMethod("release").invoke(stream);
             return text;
         } catch (Throwable t) {
@@ -79,27 +111,25 @@ public final class SherpaBridge {
 
     public static Object createTts(String model, String tokens, String dataDir, int numThreads) {
         try {
-            Class<?> vits = Class.forName(PKG + "OfflineTtsVitsModelConfig");
-            Object v = vits.getMethod("builder").invoke(null);
-            v = vits.getMethod("setModel", String.class).invoke(v, model);
-            v = vits.getMethod("setTokens", String.class).invoke(v, tokens);
-            v = vits.getMethod("setDataDir", String.class).invoke(v, dataDir);
-            v = vits.getMethod("build").invoke(v);
+            Object v = builder("OfflineTtsVitsModelConfig");
+            v = callStr(v, "setModel", model);
+            v = callStr(v, "setTokens", tokens);
+            v = callStr(v, "setDataDir", dataDir);
+            v = callNoArg(v, "build");
 
-            Class<?> tm = Class.forName(PKG + "OfflineTtsModelConfig");
-            Object m = tm.getMethod("builder").invoke(null);
-            m = tm.getMethod("setVits", vits).invoke(m, v);
-            m = tm.getMethod("setNumThreads", int.class).invoke(m, numThreads);
-            m = tm.getMethod("setDebug", boolean.class).invoke(m, false);
-            m = tm.getMethod("build").invoke(m);
+            Object m = builder("OfflineTtsModelConfig");
+            m = call(m, "setVits", Class.forName(PKG + "OfflineTtsVitsModelConfig"), v);
+            m = callInt(m, "setNumThreads", numThreads);
+            m = callBool(m, "setDebug", false);
+            m = callNoArg(m, "build");
 
-            Class<?> cfg = Class.forName(PKG + "OfflineTtsConfig");
-            Object c = cfg.getMethod("builder").invoke(null);
-            c = cfg.getMethod("setModel", tm).invoke(c, m);
-            c = cfg.getMethod("build").invoke(c);
+            Object c = builder("OfflineTtsConfig");
+            c = call(c, "setModel", Class.forName(PKG + "OfflineTtsModelConfig"), m);
+            c = callNoArg(c, "build");
 
+            Class<?> cfgClass = Class.forName(PKG + "OfflineTtsConfig");
             Class<?> tts = Class.forName(PKG + "OfflineTts");
-            return tts.getConstructor(cfg).newInstance(c);
+            return tts.getConstructor(cfgClass).newInstance(c);
         } catch (Throwable t) {
             LOGGER.error("[Verity Local TTS] Failed to build Sherpa-ONNX TTS engine", t);
             return null;
@@ -112,7 +142,7 @@ public final class SherpaBridge {
             if (audio == null) {
                 return null;
             }
-            return (float[]) audio.getClass().getMethod("getSamples").invoke(audio);
+            return (float[]) callNoArg(audio, "getSamples");
         } catch (Throwable t) {
             LOGGER.error("[Verity Local TTS] Failed to generate speech", t);
             return null;

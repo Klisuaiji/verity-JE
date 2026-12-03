@@ -90,7 +90,7 @@ public class AiAPI {
     public static volatile boolean cancelCurrentSpeech = false;
 
     /** Reflective handle on com.k2fsa.sherpa.onnx.OfflineRecognizer (may stay null). */
-    private static Object sherpaRecognizer = null;
+    private static volatile Object sherpaRecognizer = null;
 
     // --------------------------------------------------------------- audio fx
 
@@ -350,6 +350,32 @@ public class AiAPI {
         });
     }
 
+    private static String joinUrl(String base, String path) {
+        if (base == null) {
+            base = "";
+        }
+        String trimmedBase = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+        String trimmedPath = path.startsWith("/") ? path.substring(1) : path;
+        return trimmedBase + "/" + trimmedPath;
+    }
+
+    /**
+     * Repairs the names Whisper-style models habitually mishear. Without this the
+     * transcripts feed the LLM phrases like "verify's" instead of "Verity's".
+     */
+    public static String sanitizeTranscript(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        String posCleaned = raw.replaceAll(
+                "(?i)\\b(verdi's|verdy's|verde's|variety's|verify's|varity's)\\b", "Verity's");
+        String cleaned = posCleaned.replaceAll(
+                "(?i)\\b(verdi|verdy|verde|verdie|virdi|veriti|veritiy|veritee|veritie|varity|variety|verify"
+                        + "|ferity|parity|birdie|very\\s*tea|where\\s*are\\s*tea)\\b",
+                "Verity");
+        return cleaned.trim();
+    }
+
     public static String transcribeAudio(byte[] pcmData, AudioFormat format) {
         if (pcmData == null || pcmData.length == 0) {
             return "";
@@ -368,7 +394,7 @@ public class AiAPI {
                     floatAudio[i / 2] = (float) sample / 32768.0f;
                 }
                 String result = SherpaBridge.recognize(sherpaRecognizer, floatAudio, (int) format.getSampleRate());
-                return result != null ? result.trim() : "";
+                return result != null ? sanitizeTranscript(result.trim()) : "";
             } catch (Throwable e) {
                 Verity.LOGGER.warn("[Verity STT] Failed to process speech locally with Sherpa.");
                 Verity.LOGGER.error("Unhandled exception", e);
@@ -401,6 +427,15 @@ public class AiAPI {
                 bodyStream.write(("whisper-large-v3-turbo" + lineEnd).getBytes(StandardCharsets.UTF_8));
             }
             bodyStream.write((twoHyphens + boundary + lineEnd).getBytes(StandardCharsets.UTF_8));
+            bodyStream.write(("Content-Disposition: form-data; name=\"prompt\"" + lineEnd + lineEnd)
+                    .getBytes(StandardCharsets.UTF_8));
+            bodyStream.write(("Verity, Minecraft, player, entity, helper, companion" + lineEnd)
+                    .getBytes(StandardCharsets.UTF_8));
+            bodyStream.write((twoHyphens + boundary + lineEnd).getBytes(StandardCharsets.UTF_8));
+            bodyStream.write(("Content-Disposition: form-data; name=\"temperature\"" + lineEnd + lineEnd)
+                    .getBytes(StandardCharsets.UTF_8));
+            bodyStream.write(("0.0" + lineEnd).getBytes(StandardCharsets.UTF_8));
+            bodyStream.write((twoHyphens + boundary + lineEnd).getBytes(StandardCharsets.UTF_8));
             if (whisper) {
                 bodyStream.write(("Content-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"" + lineEnd)
                         .getBytes(StandardCharsets.UTF_8));
@@ -421,7 +456,7 @@ public class AiAPI {
                         .filter(s -> !s.isEmpty())
                         .orElseGet(() -> VerityConfig.STT_PROVIDER.get().getDefaultUrl());
                 request = HttpRequest.newBuilder()
-                        .uri(URI.create(sttEndpoint + "audio/transcriptions"))
+                        .uri(URI.create(joinUrl(sttEndpoint, "audio/transcriptions")))
                         .header("Content-Type", "multipart/form-data; boundary=" + boundary)
                         .version(HttpClient.Version.HTTP_1_1)
                         .POST(HttpRequest.BodyPublishers.ofByteArray(multipartBody))
@@ -445,7 +480,7 @@ public class AiAPI {
                 if (".".equals(transcribedText) || transcribedText.isEmpty()) {
                     return "";
                 }
-                return transcribedText;
+                return sanitizeTranscript(transcribedText);
             }
             Verity.LOGGER.warn("[Verity STT Error]: " + response.statusCode() + " - " + response.body());
             return "";

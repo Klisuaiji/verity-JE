@@ -66,13 +66,21 @@ AI 伙伴带进你的 Minecraft 世界的模组。本仓库的代码由原作者
 - `assets/verity` 下 313 个资源文件逐字节一致；其余 11 个（`sounds.json`、`lang/en_us.json`、
   动画/geo/mesh 与物品模型 JSON）只是排版不同，归一化后 JSON 差异为空。
 - `sounds.json`、`lang/en_us.json`、`prompts/verity.xml`、全部 9 个成就 JSON、3 个结构 NBT
-  均与原版一致。
+  均与原版一致。原版 jar 内不含任何 `.yml`/`.yaml` 文件，其唯一的 AI 提示词/配置资源是
+  `prompts/verity.xml`，与移植版逐字节一致。
 - 1.20 的数据目录（`advancements/`、`structures/`、`tags/items`）就是 1.21 下
   `advancement/`、`structure/`、`tags/item` 中的同一批文件。
 - 类清单已与原版逐项比对，恐怖向内容全部保留：窗外剪影、环形距离刷恶魔、第二天的世界清场、
   物品被烧/炸/仙人掌毁掉时的 “DO NOT DO THAT” 反应、恶魔凝视后转为猎杀、哀求对话，以及
   “你把我一个人丢下” 的弃养剧情（本轮补回，改用真实业力值而非原版私有计数器）。
 - 早期移植缺失的两个 AI 动作 `blast_monsters`、`place_torch` 已补回。
+- 语音识别（STT）按原版 `TTSHandler.transcribeAudio` 重新核对：原版的 multipart `prompt`
+  （“Verity, Minecraft, player, entity, helper, companion”）与 `temperature` 字段、
+  `audio/transcriptions` 的 URL 拼接、以及把 Whisper 误听纠正为 “Verity” 的 `sanitizeTranscript`
+  均已补回。另有一处仅存在于移植版自身的缺陷：`SherpaBridge` 把 sherpa builder 的 setter
+  查在配置类上（实际声明在 `Builder`），导致 `createRecognizer`/`createTts` 永远返回 null、
+  本地语音识别与本地语音合成静默失效；现已改为按接收者类型解析。实测“内置 Piper 音色合成
+  → 重采样 16 kHz PCM → 内置 tiny.en 识别”可正确转写回文本。
 
 ## 环境要求
 
