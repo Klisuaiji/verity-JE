@@ -80,7 +80,8 @@ AI 伙伴带进你的 Minecraft 世界的模组。本仓库的代码由原作者
   均已补回。另有一处仅存在于移植版自身的缺陷：`SherpaBridge` 把 sherpa builder 的 setter
   查在配置类上（实际声明在 `Builder`），导致 `createRecognizer`/`createTts` 永远返回 null、
   本地语音识别与本地语音合成静默失效；现已改为按接收者类型解析。实测“内置 Piper 音色合成
-  → 重采样 16 kHz PCM → 内置 tiny.en 识别”可正确转写回文本。
+  → 重采样 16 kHz PCM → 内置 tiny.en 识别”可正确转写回文本。原版的“闷音”低通滤镜与 Cartesia TTS 供应商
+  也已补回，并按原版区分 Kokoro/Groq/Cartesia 三套合成请求。
 
 ## 环境要求
 
