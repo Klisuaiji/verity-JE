@@ -4,5 +4,6 @@ public enum TTSProvider {
     NATIVE,
     LOCAL,
     GROQ,
-    KOKORO;
+    KOKORO,
+    CARTESIA;
 }

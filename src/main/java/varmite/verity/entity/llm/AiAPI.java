@@ -62,6 +62,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -83,6 +84,7 @@ import varmite.verity.triggers.ModTriggers;
 import varmite.verity.types.STTProvider;
 import varmite.verity.types.TTSProvider;
 import varmite.verity.entity.llm.builder.ModelExtractor;
+import varmite.verity.environment.items.ModItems;
 
 public class AiAPI {
     private static final String GLOBAL_MEMORY_ID = "verity-chat-memory";
@@ -93,6 +95,48 @@ public class AiAPI {
     private static volatile Object sherpaRecognizer = null;
 
     // --------------------------------------------------------------- audio fx
+
+    /** Low-pass state of the original's muffled-voice filter. */
+    private static float muffledFilterState = 0.0f;
+
+    /**
+     * Same semantics as the original {@code TTSHandler.isVerityMuffled}: the voice
+     * is only muffled when the entity reference is unknown and the player merely
+     * carries the item somewhere in the inventory, not when it is held.
+     */
+    public static boolean isVerityMuffled(Player player, VerityEntity verity) {
+        if (verity != null || player == null) {
+            return false;
+        }
+        if (!player.getMainHandItem().isEmpty() && player.getMainHandItem().is(ModItems.VERITY_ITEM.get())) {
+            return false;
+        }
+        if (!player.getOffhandItem().isEmpty() && player.getOffhandItem().is(ModItems.VERITY_ITEM.get())) {
+            return false;
+        }
+        for (ItemStack stack : player.getInventory().items) {
+            if (!stack.isEmpty() && stack.is(ModItems.VERITY_ITEM.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void applyMuffledFilter(byte[] pcmData, int offset, int length) {
+        float alpha = 0.15f;
+        for (int i = offset; i < offset + length - 1; i += 2) {
+            short sample = (short) (pcmData[i + 1] << 8 | pcmData[i] & 0xFF);
+            muffledFilterState += alpha * ((float) sample - muffledFilterState);
+            int out = Math.round(muffledFilterState * 0.75f);
+            if (out > 32767) {
+                out = 32767;
+            } else if (out < -32768) {
+                out = -32768;
+            }
+            pcmData[i] = (byte) (out & 0xFF);
+            pcmData[i + 1] = (byte) ((out >> 8) & 0xFF);
+        }
+    }
 
     public static void apply3DEffect(SourceDataLine line, Player player, VerityEntity verity) {
         if (line == null || player == null || verity == null) {
@@ -197,14 +241,25 @@ public class AiAPI {
     }
 
     private static HttpRequest.Builder createAudioRequestBuilder() {
-        if (VerityConfig.TTS_PROVIDER.get() == TTSProvider.KOKORO) {
+        TTSProvider provider = VerityConfig.TTS_PROVIDER.get();
+        if (provider == TTSProvider.KOKORO) {
             return HttpRequest.newBuilder()
-                    .uri(URI.create(VerityConfig.TTS_ENDPOINT.get() + "/audio/speech"))
+                    .uri(URI.create(joinUrl(VerityConfig.TTS_ENDPOINT.get(), "audio/speech")))
                     .version(HttpClient.Version.HTTP_1_1);
         }
+        if (provider == TTSProvider.GROQ) {
+            return HttpRequest.newBuilder()
+                    .uri(URI.create("https://api.groq.com/openai/v1/audio/speech"))
+                    .header("Authorization", "Bearer " + getGroqApiKey());
+        }
         return HttpRequest.newBuilder()
-                .uri(URI.create("https://api.groq.com/openai/v1/audio/speech"))
-                .header("Authorization", "Bearer " + getGroqApiKey());
+                .uri(URI.create("https://api.cartesia.ai/tts/bytes"))
+                .header("Cartesia-Version", "2026-03-01")
+                .header("X-Api-Key", VerityConfig.TTS_API_KEY.get());
+    }
+
+    private static void resetMuffledFilter() {
+        muffledFilterState = 0.0f;
     }
 
     // -------------------------------------------------------------------- ask
@@ -561,6 +616,9 @@ public class AiAPI {
                             break;
                         }
                         int len = Math.min(chunkSize, pcmData.length - offset);
+                        if (isVerityMuffled(player, verity)) {
+                            applyMuffledFilter(pcmData, offset, len);
+                        }
                         apply3DEffect(line, player, verity);
                         line.write(pcmData, offset, len);
                     }
@@ -584,20 +642,36 @@ public class AiAPI {
 
     public static void playEndpointTTS(Player player, String text, VerityEntity verity) {
         cancelCurrentSpeech = false;
+        resetMuffledFilter();
         try {
             JsonObject json = new JsonObject();
             if (VerityConfig.TTS_PROVIDER.get() == TTSProvider.KOKORO) {
                 json.addProperty("model", VerityConfig.KOKORO_MODEL.get());
                 json.addProperty("input", text);
-                KokoroVoice kokoroVoice = VerityConfig.KOKORO_VOICE.get();
-                json.addProperty("voice", kokoroVoice.name().toLowerCase(Locale.ROOT));
-            } else {
+                json.addProperty("voice", VerityConfig.ENDPOINT_VOICE.get());
+                json.addProperty("response_format", "wav");
+                json.addProperty("speed", 1.2);
+            } else if (VerityConfig.TTS_PROVIDER.get() == TTSProvider.GROQ) {
                 json.addProperty("model", "canopylabs/orpheus-v1-english");
                 json.addProperty("input", text);
                 json.addProperty("voice", VerityConfig.VOICE.get().toLowerCase(Locale.ROOT));
+                json.addProperty("response_format", "wav");
+                json.addProperty("speed", 1.2);
+            } else if (VerityConfig.TTS_PROVIDER.get() == TTSProvider.CARTESIA) {
+                json.addProperty("model_id", "sonic-3.5");
+                json.addProperty("transcript", text);
+                json.addProperty("voice", VerityConfig.ENDPOINT_VOICE.get());
+                JsonObject output = new JsonObject();
+                output.addProperty("container", "wav");
+                output.addProperty("encoding", "pcm_s16le");
+                output.addProperty("sample_rate", 44100);
+                json.add("output_format", output);
+                json.addProperty("locale", VerityConfig.TTS_LANGUAGE.get().getLangCode());
+                JsonObject generationConfig = new JsonObject();
+                generationConfig.addProperty("volume", 1);
+                generationConfig.addProperty("speed", 1);
+                json.add("generation_config", generationConfig);
             }
-            json.addProperty("response_format", "wav");
-            json.addProperty("speed", 1.2);
 
             HttpRequest request = createAudioRequestBuilder()
                     .header("Content-Type", "application/json")
@@ -626,6 +700,9 @@ public class AiAPI {
                             if (cancelCurrentSpeech) {
                                 line.flush();
                                 break;
+                            }
+                            if (isVerityMuffled(player, verity)) {
+                                applyMuffledFilter(buffer, 0, bytesRead);
                             }
                             apply3DEffect(line, player, verity);
                             line.write(buffer, 0, bytesRead);
