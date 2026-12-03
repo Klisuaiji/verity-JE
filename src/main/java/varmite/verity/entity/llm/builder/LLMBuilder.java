@@ -59,7 +59,14 @@ public class LLMBuilder {
                     .baseUrl(this.endpoint)
                     .modelName(this.model)
                     .numCtx(16000)
+                    .numPredict(this.thinking ? 3072 : 1024)
                     .think(this.thinking)
+                    .timeout(java.time.Duration.ofMinutes(5L))
+                    .maxRetries(0)
+                    .defaultRequestParameters(
+                            dev.langchain4j.model.ollama.OllamaChatRequestParameters.builder()
+                                    .keepAlive(1800)
+                                    .build())
                     .temperature(0.8)
                     .logResponses(VerityConfig.DEV_MODE.get())
                     .build();
