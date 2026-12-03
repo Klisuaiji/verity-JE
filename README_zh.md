@@ -81,7 +81,9 @@ AI 伙伴带进你的 Minecraft 世界的模组。本仓库的代码由原作者
   查在配置类上（实际声明在 `Builder`），导致 `createRecognizer`/`createTts` 永远返回 null、
   本地语音识别与本地语音合成静默失效；现已改为按接收者类型解析。实测“内置 Piper 音色合成
   → 重采样 16 kHz PCM → 内置 tiny.en 识别”可正确转写回文本。原版的“闷音”低通滤镜与 Cartesia TTS 供应商
-  也已补回，并按原版区分 Kokoro/Groq/Cartesia 三套合成请求。
+  也已补回，并按原版区分 Kokoro/Groq/Cartesia 三套合成请求。物品工具重新对外暴露为
+  `give_item`：与上游逐字节一致的系统提示词要求模型调用 `give_item`，而早期移植只注册了
+  `drop_item`，导致“给我一个火把”这类请求找不到可调用的工具。
 
 ## 环境要求
 

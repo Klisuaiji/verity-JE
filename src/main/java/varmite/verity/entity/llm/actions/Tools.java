@@ -33,6 +33,7 @@ import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -395,9 +396,10 @@ public class Tools {
         });
     }
 
-    @Tool("drop an item using a item ID")
-    String drop_item(String item_id, int count) {
-        return this.serverCall(() -> LLMUtility.drop_item(this.player, item_id, count));
+    @Tool("Drop items at the player's feet. Use whenever the player asks you to give, drop or get them an item.")
+    String give_item(String item_id, int count) {
+        int amount = Mth.clamp(count, 1, 64);
+        return this.serverCall(() -> LLMUtility.drop_item(this.player, item_id, amount));
     }
 
     // ------------------------------------------------------------- protection
@@ -427,7 +429,7 @@ public class Tools {
     }
 
     @Tool("Place a torch block on the ground where the player stands to light the area. "
-            + "To hand the player torch items use drop_item instead.")
+            + "To hand the player torch items use give_item instead.")
     String place_torch() {
         return this.serverCall(() -> {
             ServerLevel level = this.player.serverLevel();
