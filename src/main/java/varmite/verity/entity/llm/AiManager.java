@@ -24,12 +24,13 @@ public class AiManager {
         ServerLevel level = (ServerLevel) verity.level();
         long currentDay = level.getDayTime() / 24000L;
         float currentKarma = WorldSpawnData.get(level).verityKarma;
+        boolean demonLoose = ModEvents.isHostile();
 
         CompletableFuture.supplyAsync(() -> {
                     // langchain4j resolves SPI providers from the TCCL; Minecraft's worker
                     // threads do not inherit the mod class loader, so restore it here.
                     Thread.currentThread().setContextClassLoader(classLoader);
-                    return AiAPI.ask(verity, player, query, currentDay, currentKarma);
+                    return AiAPI.ask(verity, player, query, currentDay, currentKarma, demonLoose);
                 })
                 .whenComplete((answer, throwable) -> {
                     if (throwable != null) {

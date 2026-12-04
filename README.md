@@ -83,8 +83,8 @@ Known limitations, kept intentionally rather than hidden:
 - API keys are stored in the world-agnostic common config; on a server, every client
   and the server must agree on the AI configuration.
 - Client-side rendering (GeckoLib models, HUD, config screen, voice playback) is
-  verified by compilation and by the resource comparison below, not by a live client
-  session.
+  verified by compilation, by the resource comparison below, and by booting the mod in
+  a real 1.21.1 client (title screen, config screens, local speech engine).
 
 ### Verification against the original release
 
@@ -118,6 +118,30 @@ used as the reference for the final pass:
   local STT and local TTS silently fell back to "no audio". The bridge now resolves
   every setter against its receiver; a round trip (bundled Piper voice → 16 kHz PCM
   → bundled `tiny.en`) transcribes back correctly.
+
+### Local AI (Ollama) subsystem
+
+The 6.1 release can run Verity's brain entirely on your own machine. The whole
+subsystem is ported: `ollama/` (runtime detection and launch, model catalog and
+capability probing, archive extraction, installer, setup state machine),
+`client/gui/OllamaProgressHud`, `OllamaSetupScreen`, `OllamaUninstallScreen`, the
+`TitleScreenMixin` credit button, and the "Local AI Setup (Ollama)" entry at the top of
+the AI Settings tab. On first use Verity starts Ollama, reports which installed model
+can call tools and reason, sizes the context window from the prompt length, and warms
+the model up so the first reply is not delayed.
+
+`LLMBuilder` was rewritten to the original's six-provider shape (Ollama, OpenAI,
+Gemini, Groq, OpenRouter, Mistral), and `AiAPI` now fills all eleven placeholders of
+`prompts/verity.xml` — including `FIRST_FACE`, `DEMON_LOOSE`, `WORLD_CONTEXT` (position,
+time, weather, light level, gear, status effects, what you are looking at, nearby
+threats, where Verity's body is) and `PERMANENT_MEMORIES` — plus the original's
+inline `[face]` / `[sound:...]` directive handling and history pruning.
+
+Dev runs load the mod from `build/classes`, where JarJar's nested libraries are absent,
+so `runClient`/`runServer` used to fail with `NoClassDefFoundError:
+dev/langchain4j/...`. The `stageDevLibraries` task stages the jar's nested payload and
+the bundled sherpa engine into the classes directory, so a dev launch sees exactly what
+the shipped jar sees.
 
 ## Requirements
 

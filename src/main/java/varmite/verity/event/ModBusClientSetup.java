@@ -8,6 +8,10 @@ import varmite.verity.Verity;
 import java.util.Map;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -32,6 +36,9 @@ import varmite.verity.entity.utils.SphereEntityRenderer;
 import varmite.verity.entity.demon.rendering.VerityDemonRenderer;
 import varmite.verity.entity.verity.rendering.VerityEntityTexture;
 import varmite.verity.client.gui.KarmaHudOverlay;
+import varmite.verity.client.gui.OllamaProgressHud;
+import varmite.verity.ollama.OllamaModels;
+import varmite.verity.ollama.OllamaSetupManager;
 import varmite.verity.environment.items.UnshadedBakedModel;
 
 @EventBusSubscriber(modid="verity", value={Dist.CLIENT})
@@ -47,6 +54,7 @@ public class ModBusClientSetup {
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath("verity", "karma_hud"), KarmaHudOverlay.HUD_KARMA);
         event.registerAbove(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath("verity", "audio_hud"), AudioHudRenderer.LAYER);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath("verity", "ollama_progress"), OllamaProgressHud.HUD);
     }
 
     @SubscribeEvent
@@ -74,5 +82,20 @@ public class ModBusClientSetup {
             Verity.LOGGER.info("[Verity Boot] FMLClientSetupEvent fired! Starting STT Init...");
             AiAPI.initLocalSTT();
         });
+        event.enqueueWork(ModBusClientSetup::initOllamaSetup);
+    }
+
+    private static void initOllamaSetup() {
+        Minecraft mc = Minecraft.getInstance();
+        OllamaSetupManager.setMainThreadExecutor(mc::execute);
+        OllamaSetupManager.setOnFinished(result -> {
+            if (!OllamaProgressHud.isVisible()) {
+                if (result.phase() == OllamaSetupManager.Phase.DONE || result.phase() == OllamaSetupManager.Phase.FAILED) {
+                    SystemToast.add(mc.getToasts(), SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+                            Component.literal(result.title()), Component.literal(result.detail()));
+                }
+            }
+        });
+        OllamaModels.refreshAsync(OllamaSetupManager.endpoint());
     }
 }

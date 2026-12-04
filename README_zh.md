@@ -56,8 +56,7 @@ AI 伙伴带进你的 Minecraft 世界的模组。本仓库的代码由原作者
   解压到 `config/verity/`。
 - 仍有少量游戏内台词是硬编码英文字符串，未走语言文件。
 - API Key 存在与存档无关的 common 配置中；服务器上所有客户端与服务端需配置一致。
-- 客户端表现（GeckoLib 模型、HUD、配置界面、语音播放）由编译与下述资源比对验证，
-  未做真实客户端进服测试。
+- 客户端表现已用真实 1.21.1 客户端启动验证：标题界面、配置界面、本地语音引擎均可正常初始化。
 
 ### 与原版的最终比对
 
@@ -84,6 +83,24 @@ AI 伙伴带进你的 Minecraft 世界的模组。本仓库的代码由原作者
   也已补回，并按原版区分 Kokoro/Groq/Cartesia 三套合成请求。物品工具重新对外暴露为
   `give_item`：与上游逐字节一致的系统提示词要求模型调用 `give_item`，而早期移植只注册了
   `drop_item`，导致“给我一个火把”这类请求找不到可调用的工具。
+
+### 本地 AI（Ollama）子系统
+
+6.1 可以让 Verity 的"大脑"完全跑在玩家自己的电脑上，本子系统已整套移植：`ollama/`
+（运行时检测与启动、模型目录与能力探测、压缩包解压、安装器、安装状态机）、
+`client/gui/OllamaProgressHud`、`OllamaSetupScreen`、`OllamaUninstallScreen`、标题界面的
+`TitleScreenMixin` 署名按钮，以及 AI 设置页顶部的"Local AI Setup (Ollama)"入口。首次使用时
+会自动启动 Ollama、判断已安装模型是否支持工具调用与思考、按提示词长度计算上下文窗口，
+并预热模型，避免第一次回复卡顿。
+
+`LLMBuilder` 按原版重写为六供应商结构（Ollama、OpenAI、Gemini、Groq、OpenRouter、Mistral）；
+`AiAPI` 现在填满 `prompts/verity.xml` 的全部 11 个占位符（含 `FIRST_FACE`、`DEMON_LOOSE`、
+`WORLD_CONTEXT`、`PERMANENT_MEMORIES`），并补回原版的 `[face]` / `[sound:...]` 内联指令处理
+与对话历史裁剪。
+
+开发环境从 `build/classes` 加载模组，拿不到 JarJar 内嵌的库，`runClient`/`runServer` 原先会
+报 `NoClassDefFoundError: dev/langchain4j/...`。新增的 `stageDevLibraries` 任务会把 jar 内嵌的
+库与打包的 sherpa 引擎暂存到 classes 目录，让开发运行与发布 jar 的类路径一致。
 
 ## 环境要求
 

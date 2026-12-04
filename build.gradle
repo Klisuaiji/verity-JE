@@ -221,12 +221,42 @@ dependencies {
     // The original 5.7.3 distribution bundles them; replicate that here. The mod still
     // compiles and degrades gracefully if the jar is absent.
     jar {
+        // stageDevLibraries copies JarJar payload + the sherpa engine into
+        // build/classes so dev runs see them; those same entries are added to the
+        // jar by jarJar and the block below, so duplicates are expected here.
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         def bundledSherpa = file('libs/sherpa-onnx-all.jar')
         if (bundledSherpa.exists()) {
             from(zipTree(bundledSherpa)) {
                 include 'com/k2fsa/**', 'sherpa-onnx/**'
             }
         }
+    }
+
+    // ── dev-run parity ─────────────────────────────────────────────────────────
+    // Dev runs load the mod from build/classes/java/main, so JarJar's nested
+    // libraries (langchain4j, jackson, jtokkit, opennlp, aircompressor) are NOT
+    // on the runtime classpath, and every AI code path dies with
+    // NoClassDefFoundError: dev/langchain4j/... — the packaged jar is fine, only
+    // the dev launch is not. The same gap hides the bundled sherpa-onnx engine,
+    // so local STT reports "not on the classpath" in dev as well.
+    // Staging the jar's nested payload into the classes dir gives dev runs the
+    // exact classpath the release jar has.
+    def stageDevLibraries = tasks.register('stageDevLibraries', Copy) {
+        group = 'neoforge'
+        description = 'Stages jarJar libraries and the bundled sherpa engine into build/classes for dev runs.'
+        dependsOn tasks.named('jar')
+        from(zipTree(tasks.named('jar').flatMap { it.archiveFile })) {
+            include 'META-INF/jarjar/**'
+            include 'com/k2fsa/**'
+            include 'sherpa-onnx/**'
+        }
+        into layout.buildDirectory.dir('classes/java/main')
+        // The same files are produced by compileJava; never let this task look stale.
+        outputs.upToDateWhen { false }
+    }
+    tasks.matching { it.name in ['runClient', 'runServer', 'runData', 'runGameTestServer'] }.configureEach {
+        dependsOn stageDevLibraries
     }
 
     // For more info:

@@ -40,10 +40,12 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import javax.sound.sampled.AudioFileFormat;
 import javax.sound.sampled.AudioFormat;
@@ -66,7 +68,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
+import varmite.verity.types.AiModelPreset;
 import varmite.verity.types.AiProvider;
+import varmite.verity.ollama.OllamaApi;
+import varmite.verity.ollama.OllamaContext;
+import varmite.verity.ollama.OllamaModels;
+import varmite.verity.ollama.OllamaRuntime;
 import varmite.verity.types.KokoroVoice;
 import varmite.verity.Verity;
 import varmite.verity.VerityConfig;
@@ -177,67 +184,86 @@ public class AiAPI {
 
     // ------------------------------------------------------------ system prompt
 
-    private static String getSystemPrompt(long currentDay, float currentKarma) {
-        String allowedFaces;
-        String messageLengthRule = "Message length: 1-2 sentences max. Keep them short";
-        String karmaDisposition;
-
-        String name = VerityConfig.VERITY_CUSTOM_NAME.get();
-        if (name == null || name.isBlank()) {
-            name = "Verity";
-        }
-        String customisedPersonality = VerityConfig.PERSONALITY.get();
-        if (customisedPersonality == null) {
-            customisedPersonality = "normal";
-        }
-
-        karmaDisposition = currentKarma < 7.0f
-                ? "Unhelpful, resentful, aggressive"
-                : (currentKarma < 14.0f
-                        ? "helpful, happy, curious"
-                        : (currentKarma <= 20.0f
-                                ? "kind, helpful, friendly"
-                                : "Genuinely helpful, warm, goes the extra mile"));
-
+    /**
+     * Builds the XML system prompt. Mirrors the original six-branch layout:
+     * demon-loose, final day, second half of the run, low karma, default.
+     */
+    private static String getSystemPrompt(ServerPlayer player, VerityEntity verity, ServerLevel level,
+            long currentDay, float currentKarma, boolean demonLoose) {
+        String name = Optional.ofNullable(VerityConfig.VERITY_CUSTOM_NAME.get())
+                .filter(n -> !n.isBlank())
+                .orElse("Verity");
+        String antiAiRules = "CORE VOICE & IDENTITY DIRECTIVES:\n"
+                + "- You are NOT an AI assistant, bot, or search engine.\n"
+                + "- NEVER say: 'Certainly!', 'How can I assist?', 'I would be happy to help', 'As a companion',"
+                + " 'Is there anything else?', 'Need anything else?'.\n"
+                + "- You speak in natural, casual spoken dialogue, like an animated character talking to someone they know.\n"
+                + "- Keep replies to 1 or 2 short spoken sentences. Never write essays or lists.\n\n"
+                + "LANGUAGE:\n"
+                + "- Do not swear, threaten or insult the player. You are not overly sweet either: matter-of-fact, a little dry.\n"
+                + "- Any creepiness is subtle: an odd remark or pause, never open hostility.\n\n"
+                + "REACTIONS TO PLAYER ATTITUDE (the examples show tone only; fill the <...> parts from world_state,"
+                + " never copy facts):\n"
+                + "- IF THE PLAYER INSULTS OR ROASTS YOU: Stay calm and a bit flat. Show it registered, without"
+                + " lashing out or fawning.\n"
+                + "  Example: 'Noted. You might want to worry about <their real health> instead of me.'\n"
+                + "  Example: 'Okay. I will remember that.'\n"
+                + "- IF THE PLAYER SAYS SOMETHING WEIRD OR INAPPROPRIATE: Deflect flatly and move on.\n"
+                + "  Example: 'No. Anyway, there is <a real nearby ore or place> close by.'\n\n"
+                + "SENSORY AWARENESS:\n"
+                + "- Actively use world_state. React to low health, darkness, nearby monsters, weather, and what they"
+                + " are staring at. Never invent details that are not in world_state.";
         int maxDays = VerityConfig.DAY_COUNT.get();
+        String allowedFaces;
+        String personality;
 
-        if (currentKarma >= ModEvents.KARMA_MAX) {
-            allowedFaces = "happy, happy_talking, neutral, neutral_talking";
-            messageLengthRule = "Message length: 1-3 sentences. Be expressive and warm.";
+        if (demonLoose) {
+            name = "Verity";
+            personality = "You are in your towering 6.5m monster form. Cold, mocking, obsessive. You know they"
+                    + " cannot escape. Echo your lines: 'I was a face people skipped... a voice they ignored..."
+                    + " BUT YOU'RE NEVER LEAVING NOW.'";
+            allowedFaces = "evil, evil_talking, smiling_evil, noface";
         } else if (currentDay >= (long) (maxDays - 1) && maxDays > 1) {
-            karmaDisposition = "Disturbing, hostile, erratic. Losing human facade.";
-            allowedFaces = "evil, evil_talking, smiling_evil, serious_1, serious_2, serious_3, serious_talking";
+            personality = "Your mascot voice keeps cracking. You try to sound normal, but you glitch into quiet,"
+                    + " unsettling remarks. You can feel something inside you breaking out.";
+            allowedFaces = "crazy, crazy_talking, evil, evil_talking, smiling_evil, serious_1, serious_2, serious_3";
         } else if (currentDay >= (long) Math.max(1, maxDays / 2)) {
             long daysLeft = (long) maxDays - currentDay;
-            karmaDisposition = "Glitching, terrified. Greets: 'Something is coming in " + daysLeft
-                    + " days'. If asked what: 'Something'. If asked how to prevent: 'You could have.' Be cryptic.";
-            allowedFaces = "happy_sleep, crazy, crazy_talking,serious_1, serious_2, serious_3, serious_talking";
-        } else if (currentDay >= (long) Math.max(1, maxDays / 4) && maxDays > 3) {
-            karmaDisposition = "Subtly unsettling, paranoid, short answers.";
-            allowedFaces = "happy, neutral, serious_1, serious_2, serious_3, serious_talking";
+            personality = "Still helpful, but a little nervous and glitchy, and you want the player close. Now and"
+                    + " then you drop your cryptic line: 'Something is coming in " + daysLeft + " days.' If asked"
+                    + " what: 'Something.' If asked how to stop it: 'You could have.'";
+            allowedFaces = "happy_sleep, crazy, crazy_talking, serious_1, serious_2, serious_3, serious_talking";
+        } else if (currentKarma < 7.0f) {
+            personality = "Distant and quiet. You feel ignored. Short, flat replies. You still help, but without"
+                    + " enthusiasm.";
+            allowedFaces = "serious_1, serious_2, serious_3, serious_talking, neutral, hurt";
         } else {
-            allowedFaces = "happy, happy_talking, neutral, neutral_talking";
+            personality = "You are Verity from ThatMob's ARG (voiced by Whispy). A retro 90s desktop mascot living"
+                    + " inside Minecraft. Even-tempered and helpful, neither overly cheerful nor cold. You like having"
+                    + " the player around and notice when they leave.";
+            allowedFaces = "happy, happy_talking, neutral, neutral_talking, crazy, hurt";
         }
 
-        if (ModEvents.isMonstrous) {
-            karmaDisposition = "evil, hostile, terrifying.";
-            allowedFaces = "noface";
-            messageLengthRule = "MESSAGE MUST be exactly ONE word (e.g., 'Die', 'Run'). NO sentences.";
-        }
+        String customPersonality = Optional.ofNullable(VerityConfig.PERSONALITY.get())
+                .filter(p -> !p.isBlank())
+                .map(p -> "ADDITIONAL PERSONALITY NOTE: " + p + "\n\n")
+                .orElse("");
+        String worldContext = PromptBuilder.buildWorldContext(player, verity, level);
+        String memoriesContext = PromptBuilder.buildMemoriesContext();
 
-        String finalCustomised = Objects.equals(customisedPersonality, "normal") ? "" : customisedPersonality;
-
-        return PromptBuilder.loadAndFillXml(
-                PromptBuilder.class,
-                "/prompts/verity.xml",
-                Map.of(
-                        "current_formatted_date", PromptBuilder.formatCurrentDate(),
-                        "NAME", name,
-                        "CUSTOM_PERSONALITY", finalCustomised,
-                        "RELATIONSHIP", karmaDisposition,
-                        "EXPRESSIONS", allowedFaces,
-                        "MESSAGE_LENGTH", messageLengthRule,
-                        "KARMA", Float.toString(currentKarma)));
+        Map<String, String> values = new java.util.HashMap<>();
+        values.put("current_formatted_date", PromptBuilder.formatCurrentDate());
+        values.put("NAME", name);
+        values.put("CUSTOM_PERSONALITY", customPersonality + antiAiRules);
+        values.put("RELATIONSHIP", personality);
+        values.put("EXPRESSIONS", allowedFaces);
+        values.put("FIRST_FACE", allowedFaces.split(",")[0].trim());
+        values.put("MESSAGE_LENGTH", "1-2 punchy spoken sentences only.");
+        values.put("KARMA", String.valueOf((int) currentKarma));
+        values.put("DEMON_LOOSE", String.valueOf(demonLoose));
+        values.put("WORLD_CONTEXT", worldContext.isBlank() ? "(no world information available)" : worldContext);
+        values.put("PERMANENT_MEMORIES", memoriesContext.isBlank() ? "(nothing saved yet)" : memoriesContext);
+        return PromptBuilder.loadAndFillXml(PromptBuilder.class, "/prompts/verity.xml", values);
     }
 
     private static HttpRequest.Builder createAudioRequestBuilder() {
@@ -264,90 +290,399 @@ public class AiAPI {
 
     // -------------------------------------------------------------------- ask
 
-    public static String ask(
-            VerityEntity verity, ServerPlayer player, String prompt, long currentDay, float currentKarma) {
+    /** Model + capability triplet resolved from the local Ollama server. */
+    public record OllamaTarget(String model, Boolean think, boolean tools) {
+    }
+
+    private static String ollamaEndpoint() {
+        return OllamaApi.normalize(Optional.ofNullable(VerityConfig.AI_ENDPOINT.get())
+                .filter(s -> !s.isEmpty())
+                .orElseGet(AiProvider.OLLAMA::getDefaultUrl));
+    }
+
+    /**
+     * Makes sure the local Ollama server is up and that the configured (or a
+     * sensible default) model is actually installed, then reports whether the
+     * model can call tools / reason. Ported verbatim from the original.
+     */
+    private static OllamaTarget prepareOllama(String endpoint) {
+        if (!OllamaRuntime.isRunning(endpoint) && !OllamaRuntime.ensureRunning(endpoint, Duration.ofSeconds(40L))) {
+            throw new IllegalStateException(
+                    OllamaRuntime.isLocalEndpoint(endpoint) && OllamaRuntime.findExecutable().isEmpty()
+                            ? "Ollama is not installed. Open Verity's config > AI Settings > Local AI Setup to install it with one click."
+                            : "Ollama is not running at " + endpoint + ".");
+        }
+
+        String configured = Optional.ofNullable(VerityConfig.AI_MODEL.get()).map(String::trim).orElse("");
+        String model;
+        if (configured.isEmpty()) {
+            model = OllamaModels.pickDefault(endpoint)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No Ollama model is installed. Open Verity's config > AI Settings > Local AI Setup to download one."));
+        } else {
+            List<OllamaApi.InstalledModel> installed = OllamaModels.installed(endpoint, false);
+            boolean present = installed.isEmpty()
+                    || installed.stream().anyMatch(m -> OllamaModels.withTag(m.name())
+                            .equalsIgnoreCase(OllamaModels.withTag(configured)));
+            if (!present) {
+                OllamaModels.invalidate(endpoint);
+                present = OllamaModels.installed(endpoint, true).stream()
+                        .anyMatch(m -> OllamaModels.withTag(m.name())
+                                .equalsIgnoreCase(OllamaModels.withTag(configured)));
+            }
+            if (!present) {
+                throw new IllegalStateException("The Ollama model '" + configured
+                        + "' is not installed. Pick or download one in Verity's config > AI Settings > Local AI Setup.");
+            }
+            model = configured;
+        }
+
+        Set<String> caps = OllamaModels.capabilities(endpoint, model);
+        Boolean think = caps.contains("thinking") ? Boolean.valueOf(VerityConfig.AI_THINK.get()) : null;
+        boolean tools = caps.isEmpty() || caps.contains("tools");
+        return new OllamaTarget(model, think, tools);
+    }
+
+    /** Pre-loads the local model so the first reply is not delayed by a cold start. */
+    public static void warmUpOllamaAsync() {
+        if (VerityConfig.AI_PROVIDER.get() != AiProvider.OLLAMA) {
+            return;
+        }
+        String endpoint = ollamaEndpoint();
+        CompletableFuture.runAsync(() -> {
+            try {
+                OllamaTarget target = prepareOllama(endpoint);
+                OllamaApi.warmUp(endpoint, target.model(), OllamaContext.current(target.model()), "30m");
+                Verity.LOGGER.info("[Verity AI] Loaded Ollama model {}", target.model());
+            } catch (Exception e) {
+                Verity.LOGGER.info("[Verity AI] Ollama warm-up skipped: {}", e.getMessage());
+            }
+        });
+    }
+
+    public static String ask(VerityEntity verity, ServerPlayer player, String prompt,
+            long currentDay, float currentKarma, boolean demonLoose) {
+        AiProvider provider = VerityConfig.AI_PROVIDER.get();
+        ServerLevel level = verity != null ? (ServerLevel) verity.level()
+                : (player != null ? (ServerLevel) player.level() : null);
+
         try {
-            AiProvider provider = VerityConfig.AI_PROVIDER.get();
-            ChatModel model = new LLMBuilder()
-                    .setProvider(provider)
-                    .setModel(VerityConfig.AI_MODEL.get())
-                    .setApiKey(VerityConfig.API_KEY.get())
-                    .setEndpoint(Optional.ofNullable(VerityConfig.AI_ENDPOINT.get())
-                            .filter(s -> !s.isEmpty())
-                            .orElseGet(provider::getDefaultUrl))
-                    .setThinking(VerityConfig.AI_THINK.get())
-                    .build();
+            if (prompt != null) {
+                prompt = sanitizePrompt(prompt);
+            }
+
+            String endpoint = Optional.ofNullable(VerityConfig.AI_ENDPOINT.get())
+                    .filter(s -> !s.isEmpty())
+                    .orElseGet(provider::getDefaultUrl);
 
             Tools tools = new Tools();
             tools.player = player;
-            tools.level = (ServerLevel) verity.level();
-            tools.server = verity.getServer();
+            tools.level = level;
+            tools.server = level != null ? level.getServer() : null;
 
             MinecraftChatMemoryStore store = ChatMemoryManager.getGlobalStore();
+            long historyChars = pruneToolHistory(store);
+            String systemPrompt = getSystemPrompt(player, verity, level, currentDay, currentKarma, demonLoose);
+
+            LLMBuilder builder = new LLMBuilder()
+                    .setProvider(provider)
+                    .setApiKey(VerityConfig.API_KEY.get())
+                    .setEndpoint(endpoint)
+                    .setThinking(VerityConfig.AI_THINK.get());
+
+            boolean useTools = true;
+            if (provider == AiProvider.OLLAMA) {
+                OllamaTarget target = prepareOllama(OllamaApi.normalize(endpoint));
+                useTools = target.tools();
+                if (!useTools) {
+                    systemPrompt = systemPrompt
+                            + "\n<session_note>You have no tools in this session. Never claim to perform actions"
+                            + " in the world.</session_note>";
+                }
+                long promptChars = (long) systemPrompt.length() + historyChars
+                        + (useTools ? toolSpecChars(tools) : 0L);
+                builder.setModel(target.model())
+                        .setOllamaThink(target.think())
+                        .setContextSize(OllamaContext.contextFor(
+                                target.model(), promptChars, Boolean.TRUE.equals(target.think())));
+            } else {
+                builder.setModel(AiModelPreset.resolve(
+                        provider,
+                        VerityConfig.AI_MODEL_PRESET.get(),
+                        VerityConfig.USE_CUSTOM_AI_MODEL.get(),
+                        VerityConfig.AI_MODEL.get()));
+            }
+
+            ChatModel model = builder.build();
             MessageWindowChatMemory memory = MessageWindowChatMemory.builder()
                     .id(GLOBAL_MEMORY_ID)
-                    .maxMessages(20)
+                    .maxMessages(25)
                     .chatMemoryStore((ChatMemoryStore) store)
                     .build();
 
-            Assistant assistant = AiServices.builder(Assistant.class)
+            String finalSystemPrompt = systemPrompt;
+            AiServices<Assistant> services = AiServices.builder(Assistant.class)
                     .chatModel(model)
-                    .tools(tools)
-            .toolExecutionErrorHandler((error, errorContext) -> {
-                if (VerityConfig.DEV_MODE.get()) {
-                    Verity.LOGGER.error("Unhandled exception", error);
-                    Verity.LOGGER.info("Tool call context: {}", errorContext);
-                } else {
-                    Verity.LOGGER.error("[Verity AI] Tool call failed: {}", error.toString());
-                }
-                return ToolErrorHandlerResult.text("Tool execution failed.");
-            })
                     .chatMemory((ChatMemory) memory)
-                    .systemMessageProvider(id -> getSystemPrompt(currentDay, currentKarma))
-                    .build();
+                    .systemMessageProvider(id -> finalSystemPrompt);
+            if (useTools) {
+                services.tools(tools)
+                        .hallucinatedToolNameStrategy(request -> dev.langchain4j.data.message.ToolExecutionResultMessage
+                                .from(request, "Error: tool " + request.name() + " does not exist."))
+                        .toolExecutionErrorHandler((error, errorContext) -> {
+                            if (VerityConfig.DEV_MODE.get()) {
+                                Verity.LOGGER.error("Unhandled exception", error);
+                                Verity.LOGGER.info("Tool call context: {}", errorContext);
+                            } else {
+                                Verity.LOGGER.error("[Verity AI] Tool call failed: {}", error.toString());
+                            }
+                            return ToolErrorHandlerResult.text("Tool failed: " + error.getMessage());
+                        });
+            }
 
-            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd-MM-yy HH:mm:ss");
-            String date = LocalDateTime.now().format(fmt);
-            String finalPrompt = "[" + date + "] " + prompt;
+            Assistant assistant = services.build();
+            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("HH:mm:ss");
+            String finalPrompt = "[" + LocalDateTime.now().format(fmt) + "] " + prompt;
 
             String answer = assistant.chat(finalPrompt);
-            if (answer == null) {
-                answer = "No answer provided, try again!";
+            if (answer == null || answer.isBlank()) {
+                answer = "...";
+            }
+
+            answer = processInlineTags(answer, verity, player, level);
+            if (answer.isBlank()) {
+                answer = "...";
             }
 
             // Advancement criteria are server-thread-only; this method runs on the
             // inference thread, so the triggers are bounced back onto the server.
-            if (player != null) {
-                ServerLevel serverLevel = (ServerLevel) verity.level();
-                WorldSpawnData spawnData = WorldSpawnData.get(serverLevel);
-                float karma = spawnData.verityKarma;
-                MinecraftServer server = verity.getServer();
-                if (server != null) {
-                    server.execute(() -> {
-                        if (!player.isRemoved() && player.isAlive()) {
-                            if (karma < ModEvents.KARMA_BAD) {
-                                ModTriggers.BAD_KARMA_TRIGGER.get().trigger(player);
-                            }
-                            if (karma > ModEvents.KARMA_GOOD) {
-                                ModTriggers.GOOD_KARMA_TRIGGER.get().trigger(player);
-                            }
+            if (level != null && player != null && level.getServer() != null) {
+                float karma = WorldSpawnData.get(level).verityKarma;
+                MinecraftServer server = level.getServer();
+                ServerPlayer target = player;
+                server.execute(() -> {
+                    if (!target.isRemoved() && target.isAlive()) {
+                        if (karma < ModEvents.KARMA_BAD) {
+                            ModTriggers.BAD_KARMA_TRIGGER.get().trigger(target);
+                        } else if (karma > ModEvents.KARMA_GOOD) {
+                            ModTriggers.GOOD_KARMA_TRIGGER.get().trigger(target);
                         }
-                    });
-                }
+                    }
+                });
             }
             return answer;
         } catch (Exception e) {
+            boolean unreachable = isCausedBy(e, ConnectException.class);
             if (VerityConfig.DEV_MODE.get()) {
-                Verity.LOGGER.error("Unhandled exception", e);
+                e.printStackTrace();
+            } else if (unreachable) {
+                Verity.LOGGER.warn("[Verity AI] Connection to AI failed.");
+            } else {
+                Verity.LOGGER.error("[Verity AI] Failed: {}", e.getMessage());
             }
-            Verity.LOGGER.warn("AI query failed: {}", e.toString());
             showSetupHint();
-            Throwable cause = e.getCause();
-            if (cause instanceof ConnectException) {
-                return "ERROR: Couldn't connect to AI provider.";
-            }
-            return "ERROR: " + e.getMessage();
+            return unreachable ? "I can't think right now... (Connection Error)" : "ERROR: " + e.getMessage();
         }
+    }
+
+    // -------------------------------------------------------- history / prompt
+
+    /**
+     * Drops tool-call chatter from the stored history (it is re-sent every turn
+     * and would otherwise blow the model's context) and reports how many
+     * characters of real dialogue remain.
+     */
+    private static long pruneToolHistory(MinecraftChatMemoryStore store) {
+        List<dev.langchain4j.data.message.ChatMessage> messages = store.getMessages(GLOBAL_MEMORY_ID);
+        List<dev.langchain4j.data.message.ChatMessage> kept = new java.util.ArrayList<>(messages.size());
+        long chars = 0L;
+
+        for (dev.langchain4j.data.message.ChatMessage message : messages) {
+            if (message instanceof dev.langchain4j.data.message.ToolExecutionResultMessage) {
+                continue;
+            }
+            if (message instanceof dev.langchain4j.data.message.AiMessage ai) {
+                if (ai.hasToolExecutionRequests()) {
+                    if (ai.text() == null || ai.text().isBlank()) {
+                        continue;
+                    }
+                    message = dev.langchain4j.data.message.AiMessage.from(ai.text());
+                }
+            }
+
+            kept.add(message);
+            if (message instanceof dev.langchain4j.data.message.UserMessage user && user.hasSingleText()) {
+                chars += user.singleText().length();
+            } else if (message instanceof dev.langchain4j.data.message.AiMessage ai && ai.text() != null) {
+                chars += ai.text().length();
+            } else if (!(message instanceof dev.langchain4j.data.message.SystemMessage)) {
+                chars += 200L;
+            }
+        }
+
+        if (kept.size() != messages.size()) {
+            store.updateMessages(GLOBAL_MEMORY_ID, kept);
+        }
+        return chars;
+    }
+
+    /** Cached size of the tool JSON schema block, used for the context budget. */
+    private static volatile long toolSpecCharsCache = -1L;
+
+    private static long toolSpecChars(Tools tools) {
+        long cached = toolSpecCharsCache;
+        if (cached < 0L) {
+            cached = dev.langchain4j.agent.tool.ToolSpecifications.toolSpecificationsFrom(tools)
+                    .toString().length();
+            toolSpecCharsCache = cached;
+        }
+        return cached;
+    }
+
+    private static final java.util.regex.Pattern PHONETIC_VARIANTS = java.util.regex.Pattern.compile(
+            "\\b(verdi|verdy|veriti|veritiy|veritee|veritie|varity|variety|verify|ferity|parity|very\\s+tea|where\\s+are\\s+tea)\\b",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+    private static final java.util.regex.Pattern POSSESSIVE_VARIANTS = java.util.regex.Pattern.compile(
+            "\\b(verdi's|verdy's|variety's|verify's|varity's)\\b",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** Repairs the many ways speech-to-text mangles the name before it hits the model. */
+    private static String sanitizePrompt(String raw) {
+        java.util.regex.Matcher pos = POSSESSIVE_VARIANTS.matcher(raw);
+        StringBuffer posBuffer = new StringBuffer();
+        while (pos.find()) {
+            pos.appendReplacement(posBuffer, "Verity's");
+        }
+        pos.appendTail(posBuffer);
+
+        java.util.regex.Matcher matcher = PHONETIC_VARIANTS.matcher(posBuffer.toString());
+        StringBuffer buffer = new StringBuffer();
+        while (matcher.find()) {
+            matcher.appendReplacement(buffer, "Verity");
+        }
+        matcher.appendTail(buffer);
+        return buffer.toString().trim();
+    }
+
+    private static final java.util.regex.Pattern EXPRESSION_TAG = java.util.regex.Pattern.compile(
+            "\\[(" + VerityEntity.VALID_VARIANTS.stream()
+                    .sorted(java.util.Comparator.comparingInt(String::length).reversed())
+                    .map(java.util.regex.Pattern::quote)
+                    .collect(java.util.stream.Collectors.joining("|"))
+                    + ")\\]\\s*",
+            java.util.regex.Pattern.CASE_INSENSITIVE);
+    private static final java.util.regex.Pattern SOUND_TAG = java.util.regex.Pattern.compile(
+            "\\[sound:\\s*([a-z0-9_.:/-]+)\\s*\\]", java.util.regex.Pattern.CASE_INSENSITIVE);
+    private static final java.util.regex.Pattern THINK_BLOCK = java.util.regex.Pattern.compile(
+            "(?is)<think>.*?(</think>|$)");
+    private static final java.util.regex.Pattern ASSISTANT_FILLER = java.util.regex.Pattern.compile(
+            "(?i)^(?:do you |you )?(?:need|want) anything else\\W*$|^is there anything else\\b.*$"
+                    + "|^let me know if you need anything(?: else)?\\W*$|^anything else\\W*$");
+    private static final java.util.regex.Pattern SENTENCE_END = java.util.regex.Pattern.compile(
+            "(?<=[.!?])\\s+");
+
+    /**
+     * Consumes the \[face] and [sound:...] directives the model is instructed to
+     * emit, strips reasoning blocks and assistant filler.
+     */
+    private static String processInlineTags(String text, VerityEntity verity, ServerPlayer player, ServerLevel level) {
+        if (text == null) {
+            return "...";
+        }
+        text = THINK_BLOCK.matcher(text).replaceAll("");
+
+        java.util.regex.Matcher exprMatcher = EXPRESSION_TAG.matcher(text);
+        if (exprMatcher.find()) {
+            String expr = exprMatcher.group(1).toLowerCase(Locale.ROOT);
+            text = exprMatcher.replaceAll("");
+            MinecraftServer server = level != null ? level.getServer() : null;
+            if (server != null) {
+                ServerPlayer target = player;
+                server.execute(() -> {
+                    if (verity != null && !verity.isRemoved()) {
+                        verity.setVariant(expr);
+                    } else if (target != null) {
+                        for (ItemStack stack : target.getInventory().items) {
+                            if (!stack.isEmpty() && stack.is(ModItems.VERITY_ITEM.get())) {
+                                writeItemVariant(stack, expr);
+                            }
+                        }
+                        ItemStack offhand = target.getOffhandItem();
+                        if (!offhand.isEmpty() && offhand.is(ModItems.VERITY_ITEM.get())) {
+                            writeItemVariant(offhand, expr);
+                        }
+                    }
+                });
+            }
+        }
+
+        java.util.regex.Matcher soundMatcher = SOUND_TAG.matcher(text);
+        while (soundMatcher.find()) {
+            String soundName = soundMatcher.group(1).toLowerCase(Locale.ROOT);
+            MinecraftServer server = level != null ? level.getServer() : null;
+            if (server != null && player != null) {
+                ServerLevel soundLevel = level;
+                ServerPlayer target = player;
+                server.execute(() -> {
+                    net.minecraft.resources.ResourceLocation loc = net.minecraft.resources.ResourceLocation.tryParse(
+                            soundName.contains(":") ? soundName : "minecraft:" + soundName);
+                    if (loc != null && net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.containsKey(loc)) {
+                        net.minecraft.sounds.SoundEvent event = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.get(loc);
+                        if (event != null) {
+                            ModTriggers.PLAY_SOUND_TRIGGER.get().trigger(target);
+                            net.minecraft.core.BlockPos at = verity != null && !verity.isRemoved()
+                                    ? verity.blockPosition()
+                                    : target.blockPosition();
+                            soundLevel.playSound(null, at, event, net.minecraft.sounds.SoundSource.NEUTRAL, 1.0f, 1.0f);
+                        }
+                    }
+                });
+            }
+        }
+
+        text = soundMatcher.replaceAll("");
+        text = text.replaceAll("\\s+", " ").trim();
+
+        String[] sentences = SENTENCE_END.split(text);
+        if (sentences.length > 1) {
+            StringBuilder kept = new StringBuilder();
+            for (String sentence : sentences) {
+                if (ASSISTANT_FILLER.matcher(sentence.trim()).matches()) {
+                    continue;
+                }
+                if (kept.length() > 0) {
+                    kept.append(' ');
+                }
+                kept.append(sentence.trim());
+            }
+            if (kept.length() > 0) {
+                text = kept.toString();
+            }
+        }
+        return text;
+    }
+
+    /** Stores the chosen face on a carried Verity item (1.21 data components). */
+    private static void writeItemVariant(ItemStack stack, String variant) {
+        net.minecraft.world.item.component.CustomData current =
+                stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                        net.minecraft.world.item.component.CustomData.EMPTY);
+        net.minecraft.nbt.CompoundTag tag = current.copyTag();
+        tag.putString("VerityVariant", variant);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(tag));
+    }
+
+    private static boolean isCausedBy(Throwable throwable, Class<? extends Throwable> type) {
+        for (Throwable t = throwable; t != null; t = t.getCause()) {
+            if (type.isInstance(t)) {
+                return true;
+            }
+            if (t.getCause() == t) {
+                break;
+            }
+        }
+        return false;
     }
 
     /**

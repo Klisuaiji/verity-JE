@@ -2,6 +2,7 @@ package varmite.verity;
 
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.*;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -231,8 +232,21 @@ public class VerityClient {
                 .controller(TickBoxControllerBuilder::create)
                 .build();
 
+        // One-click local model setup, same entry point as the original: installs
+        // Ollama, downloads a small model and lists what is already on the machine.
+        ButtonOption localAiSetupButton = ButtonOption.createBuilder()
+                .name(Component.translatable("verity.configuration.localAiSetup"))
+                .text(Component.translatable("verity.configuration.localAiSetup.text"))
+                .description(OptionDescription.of(
+                        Component.translatable("verity.configuration.localAiSetup.tooltip")))
+                .action((screen, option) -> Minecraft.getInstance().setScreen(
+                        new varmite.verity.client.gui.OllamaSetupScreen(
+                                () -> createYACLScreen(previousScreen))))
+                .build();
+
         ConfigCategory aiSettingsCategory = ConfigCategory.createBuilder()
                 .name(Component.translatable("verity.configuration.AISettings"))
+                .option(localAiSetupButton)
                 .option(aiProvider)
                 .option(apiKey)
                 .option(aiModel)
