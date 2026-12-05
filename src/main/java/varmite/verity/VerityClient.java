@@ -1,492 +1,439 @@
 package varmite.verity;
 
-import dev.isxander.yacl3.api.*;
-import dev.isxander.yacl3.api.controller.*;
+import dev.isxander.yacl3.api.ButtonOption;
+import dev.isxander.yacl3.api.ConfigCategory;
+import dev.isxander.yacl3.api.Option;
+import dev.isxander.yacl3.api.OptionDescription;
+import dev.isxander.yacl3.api.OptionEventListener;
+import dev.isxander.yacl3.api.StateManager;
+import dev.isxander.yacl3.api.YetAnotherConfigLib;
+import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;
+import dev.isxander.yacl3.api.controller.EnumControllerBuilder;
+import dev.isxander.yacl3.api.controller.IntegerFieldControllerBuilder;
+import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
+import dev.isxander.yacl3.api.controller.StringControllerBuilder;
+import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
+import dev.isxander.yacl3.gui.YACLScreen;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import varmite.verity.client.VerityPreviewTexture;
-import varmite.verity.types.STTProvider;
-import varmite.verity.types.TTSProvider;
+import varmite.verity.client.gui.OllamaSetupScreen;
+import varmite.verity.ollama.OllamaApi;
+import varmite.verity.ollama.OllamaModels;
+import varmite.verity.ollama.OllamaRuntime;
+import varmite.verity.ollama.OllamaSetupManager;
 import varmite.verity.types.AiModelPreset;
-import varmite.verity.types.TTSLanguage;
-
-import java.util.Locale;
-import varmite.verity.types.VerityVoice;
 import varmite.verity.types.AiProvider;
-import varmite.verity.types.KokoroVoice;
+import varmite.verity.types.STTProvider;
+import varmite.verity.types.TTSLanguage;
+import varmite.verity.types.TTSProvider;
+import varmite.verity.types.VerityVoice;
+
+import java.util.List;
+import java.util.Locale;
 
 /**
- * YACL configuration screen, rebuilt for the Verity 6.1 configuration schema.
- *
- * <p>6.1 replaced the "one boolean per backend" layout (USE_OLLAMA / USE_KOKORO /
- * USE_LOCAL_TTS / ...) with provider enums plus a free-form endpoint + model string,
- * so every option below binds to the new {@link VerityConfig} keys.</p>
+ * Configuration screen. Tab names, option order, defaults, tooltips and the conditional
+ * AI section (custom-model tick box, Ollama model dropdown, preset selector) mirror the
+ * upstream {@code varmite.verity.VerityConfigUI} one to one, so the 1.21.1 port exposes
+ * the same configuration surface as Verity 6.1.
  */
 public class VerityClient {
 
+    /**
+     * The screen we last generated. YACL only runs the {@code save} runnable through
+     * {@code finishOrSave()}, and with instant state managers every edit is applied
+     * immediately, so the screen usually closes with "no pending changes" and the
+     * runnable never fires — the .toml stayed untouched (verified: config file mtime
+     * never changed while the UI showed the new values). The closing hook below flushes
+     * the spec for our own screen only.
+     */
+    private static Screen lastScreen;
+
+    static {
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.Closing event) -> {
+            if (event.getScreen() == lastScreen) {
+                VerityConfig.SPEC.save();
+            }
+        });
+    }
+
     private static VerityVoice readVoice() {
-        String raw = VerityConfig.VOICE.get();
-        if (raw != null) {
-            for (VerityVoice v : VerityVoice.values()) {
-                if (v.name().equalsIgnoreCase(raw.trim())) {
-                    return v;
-                }
+        String configured = VerityConfig.VOICE.get();
+        if (configured != null && !configured.isBlank()) {
+            try {
+                return VerityVoice.valueOf(configured.trim().toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+                return VerityVoice.DANIEL;
             }
         }
         return VerityVoice.DANIEL;
     }
 
-    private static void writeVoice(VerityVoice voice) {
-        String name = voice.name();
-        VerityConfig.VOICE.set(name.charAt(0) + name.substring(1).toLowerCase(Locale.ROOT));
+    public static Screen createYACLScreen(Screen previousScreen) {
+        return createYACLScreen(previousScreen, false);
     }
 
-    public static Screen createYACLScreen(Screen previousScreen) {
-        // ===================== General =====================
-        Option<Boolean> canCrash = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.canCrash"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.canCrash.tooltip")))
-                .binding(Binding.generic(true,
-                        () -> VerityConfig.CAN_CRASH.get(),
-                        v -> VerityConfig.CAN_CRASH.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
+    /**
+     * Changing a setting that gates other options (provider, custom-model toggle) rebuilds
+     * the screen, which is how the upstream UI swaps between the preset picker, the free
+     * text model field and the Ollama model dropdown.
+     */
+    private static <T> OptionEventListener<T> refreshAiSettings(Screen previousScreen) {
+        return (option, event) -> {
+            if (event == OptionEventListener.Event.STATE_CHANGE) {
+                Minecraft minecraft = Minecraft.getInstance();
+                minecraft.execute(() -> {
+                    if (minecraft.screen instanceof YACLScreen screen && screen.pendingChanges()) {
+                        screen.finishOrSave();
+                    }
+                    minecraft.setScreen(createYACLScreen(previousScreen, true));
+                });
+            }
+        };
+    }
 
-        Option<Boolean> playVideo = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.playVideo"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.playVideo.tooltip")))
-                .binding(Binding.generic(true,
-                        () -> VerityConfig.PLAY_VIDEO.get(),
-                        v -> VerityConfig.PLAY_VIDEO.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
+    private static List<String> detectedOllamaModels() {
+        String endpoint = OllamaSetupManager.endpoint();
+        List<OllamaApi.InstalledModel> models = OllamaModels.lastKnown(endpoint);
+        if (models.isEmpty() && OllamaRuntime.isLocalEndpoint(endpoint)) {
+            models = OllamaModels.installed(endpoint, false);
+        }
+        OllamaModels.refreshAsync(endpoint);
+        return models.stream()
+                .map(OllamaApi.InstalledModel::name)
+                .filter(name -> !name.toLowerCase(Locale.ROOT).contains("embed"))
+                .toList();
+    }
 
-        Option<Boolean> requireVerity = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.requireVerity"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.requireVerity.tooltip")))
-                .binding(Binding.generic(false,
-                        () -> VerityConfig.REQUIRE_VERITY.get(),
-                        v -> VerityConfig.REQUIRE_VERITY.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
+    private static ConfigCategory createAiCategory(Screen previousScreen) {
+        AiProvider provider = VerityConfig.AI_PROVIDER.get();
+        boolean customModel = provider.requiresCustomModel() || VerityConfig.USE_CUSTOM_AI_MODEL.get();
 
-        Option<Boolean> trueDarkness = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.trueDarkness"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.trueDarkness.tooltip")))
-                .binding(Binding.generic(true,
-                        () -> VerityConfig.TRUE_DARKNESS.get(),
-                        v -> VerityConfig.TRUE_DARKNESS.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<Boolean> killEntities = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.killEntities"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.killEntities.tooltip")))
-                .binding(Binding.generic(true,
-                        () -> VerityConfig.KILL_ENTITIES.get(),
-                        v -> VerityConfig.KILL_ENTITIES.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<Boolean> killWildlife = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.killWildlife"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.killWildlife.tooltip")))
-                .binding(Binding.generic(true,
-                        () -> VerityConfig.KILL_WILDLIFE.get(),
-                        v -> VerityConfig.KILL_WILDLIFE.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<Boolean> killVillagers = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.killVillagers"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.killVillagers.tooltip")))
-                .binding(Binding.generic(true,
-                        () -> VerityConfig.KILL_VILLAGERS.get(),
-                        v -> VerityConfig.KILL_VILLAGERS.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<Boolean> clearPeacefulMobs = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.clearPeacefulMobs"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.clearPeacefulMobs.tooltip")))
-                .binding(Binding.generic(false,
-                        () -> VerityConfig.CLEAR_PEACEFUL_MOBS.get(),
-                        v -> VerityConfig.CLEAR_PEACEFUL_MOBS.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<Boolean> showKarma = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.showKarma"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.showKarma.tooltip")))
-                .binding(Binding.generic(true,
-                        () -> VerityConfig.SHOW_VERITYS_KARMA.get(),
-                        v -> VerityConfig.SHOW_VERITYS_KARMA.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<Boolean> immersiveMode = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.immersiveMode"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.immersiveMode.tooltip")))
-                .binding(Binding.generic(false,
-                        () -> VerityConfig.IMMERSIVE_MODE.get(),
-                        v -> VerityConfig.IMMERSIVE_MODE.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<Integer> dayCount = Option.<Integer>createBuilder()
-                .name(Component.translatable("verity.configuration.dayCount"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.dayCount.tooltip")))
-                .binding(Binding.generic(5,
-                        () -> VerityConfig.DAY_COUNT.get(),
-                        v -> VerityConfig.DAY_COUNT.set(v)))
-                .controller(IntegerFieldControllerBuilder::create)
-                .build();
-
-        ConfigCategory generalCategory = ConfigCategory.createBuilder()
-                .name(Component.translatable("verity.config.general"))
-                .option(canCrash)
-                .option(playVideo)
-                .option(requireVerity)
-                .option(trueDarkness)
-                .option(killEntities)
-                .option(killWildlife)
-                .option(killVillagers)
-                .option(clearPeacefulMobs)
-                .option(showKarma)
-                .option(immersiveMode)
-                .option(dayCount)
-                .build();
-
-        // ===================== AI Settings =====================
-        Option<AiProvider> aiProvider = Option.<AiProvider>createBuilder()
-                .name(Component.translatable("verity.configuration.aiProvider"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.aiProvider.tooltip")))
-                .binding(Binding.generic(AiProvider.GROQ,
-                        () -> VerityConfig.AI_PROVIDER.get(),
-                        v -> VerityConfig.AI_PROVIDER.set(v)))
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(AiProvider.class))
-                .build();
-
-        Option<String> apiKey = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.apiKey"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.apiKey.tooltip")))
-                .binding(Binding.generic("",
-                        () -> VerityConfig.API_KEY.get(),
-                        v -> VerityConfig.API_KEY.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        Option<String> aiModel = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.aiModel"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.aiModel.tooltip")))
-                .binding(Binding.generic("",
-                        () -> VerityConfig.AI_MODEL.get(),
-                        v -> VerityConfig.AI_MODEL.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        Option<Boolean> useCustomAiModel = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.useCustomAiModel"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.useCustomAiModel.tooltip")))
-                .binding(Binding.generic(false,
-                        () -> VerityConfig.USE_CUSTOM_AI_MODEL.get(),
-                        v -> VerityConfig.USE_CUSTOM_AI_MODEL.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<AiModelPreset> aiModelPreset = Option.<AiModelPreset>createBuilder()
-                .name(Component.translatable("verity.configuration.aiModelPreset"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.aiModelPreset.tooltip")))
-                .binding(Binding.generic(AiModelPreset.SMART,
-                        () -> VerityConfig.AI_MODEL_PRESET.get(),
-                        v -> VerityConfig.AI_MODEL_PRESET.set(v)))
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(AiModelPreset.class))
-                .build();
-
-        Option<Boolean> aiThink = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.thinkingMode"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.thinkingMode.tooltip")))
-                .binding(Binding.generic(false,
-                        () -> VerityConfig.AI_THINK.get(),
-                        v -> VerityConfig.AI_THINK.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        // One-click local model setup, same entry point as the original: installs
-        // Ollama, downloads a small model and lists what is already on the machine.
-        ButtonOption localAiSetupButton = ButtonOption.createBuilder()
-                .name(Component.translatable("verity.configuration.localAiSetup"))
-                .text(Component.translatable("verity.configuration.localAiSetup.text"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.localAiSetup.tooltip")))
-                .action((screen, option) -> Minecraft.getInstance().setScreen(
-                        new varmite.verity.client.gui.OllamaSetupScreen(
-                                () -> createYACLScreen(previousScreen))))
-                .build();
-
-        ConfigCategory aiSettingsCategory = ConfigCategory.createBuilder()
-                .name(Component.translatable("verity.configuration.AISettings"))
-                .option(localAiSetupButton)
-                .option(aiProvider)
-                .option(apiKey)
-                .option(aiModel)
-                .option(useCustomAiModel)
-                .option(aiModelPreset)
-                .option(aiThink)
-                .build();
-
-        // ===================== Voice Settings =====================
-        Option<Boolean> useTts = Option.<Boolean>createBuilder()
-                .name(Component.translatable("verity.configuration.useTts"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.useTts.tooltip")))
-                .binding(Binding.generic(true,
-                        () -> VerityConfig.USE_TTS.get(),
-                        v -> VerityConfig.USE_TTS.set(v)))
-                .controller(TickBoxControllerBuilder::create)
-                .build();
-
-        Option<TTSProvider> ttsProvider = Option.<TTSProvider>createBuilder()
-                .name(Component.translatable("verity.configuration.ttsProvider"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.ttsProvider.tooltip")))
-                .binding(Binding.generic(TTSProvider.LOCAL,
-                        () -> VerityConfig.TTS_PROVIDER.get(),
-                        v -> VerityConfig.TTS_PROVIDER.set(v)))
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(TTSProvider.class))
-                .build();
-
-        Option<VerityVoice> voice = Option.<VerityVoice>createBuilder()
-                .name(Component.translatable("verity.configuration.voice"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.voice.tooltip")))
-                .binding(Binding.generic(VerityVoice.DANIEL,
-                        VerityClient::readVoice,
-                        VerityClient::writeVoice))
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(VerityVoice.class))
-                .build();
-
-        Option<KokoroVoice> kokoroVoice = Option.<KokoroVoice>createBuilder()
-                .name(Component.translatable("verity.configuration.kokoroVoice"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.kokoroVoice.tooltip")))
-                .binding(Binding.generic(KokoroVoice.am_fenrir,
-                        () -> VerityConfig.KOKORO_VOICE.get(),
-                        v -> VerityConfig.KOKORO_VOICE.set(v)))
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(KokoroVoice.class))
-                .build();
-
-        Option<String> ttsApiKey = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.ttsApiKey"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.ttsApiKey.tooltip")))
-                .binding(Binding.generic("",
-                        () -> VerityConfig.TTS_API_KEY.get(),
-                        v -> VerityConfig.TTS_API_KEY.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        Option<TTSLanguage> ttsLanguage = Option.<TTSLanguage>createBuilder()
-                .name(Component.translatable("verity.configuration.ttsLanguage"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.ttsLanguage.tooltip")))
-                .binding(Binding.generic(TTSLanguage.English,
-                        () -> VerityConfig.TTS_LANGUAGE.get(),
-                        v -> VerityConfig.TTS_LANGUAGE.set(v)))
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(TTSLanguage.class))
-                .build();
-
-        Option<String> endpointVoice = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.endpointVoice"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.endpointVoice.tooltip")))
-                .binding(Binding.generic("am_fenrir",
-                        () -> VerityConfig.ENDPOINT_VOICE.get(),
-                        v -> VerityConfig.ENDPOINT_VOICE.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        ConfigCategory voiceCategory = ConfigCategory.createBuilder()
-                .name(Component.translatable("verity.config.voice"))
-                .option(useTts)
-                .option(ttsProvider)
-                .option(voice)
-                .option(kokoroVoice)
-                .option(ttsApiKey)
-                .option(ttsLanguage)
-                .option(endpointVoice)
-                .build();
-
-        // ===================== Speech Recognition =====================
-        Option<STTProvider> sttProvider = Option.<STTProvider>createBuilder()
-                .name(Component.translatable("verity.configuration.sttProvider"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.sttProvider.tooltip")))
-                .binding(Binding.generic(STTProvider.NATIVE,
-                        () -> VerityConfig.STT_PROVIDER.get(),
-                        v -> VerityConfig.STT_PROVIDER.set(v)))
-                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(STTProvider.class))
-                .build();
-
-        Option<String> groqKey = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.groqKey"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.groqKey.tooltip")))
-                .binding(Binding.generic("",
-                        () -> VerityConfig.GROQ_KEY.get(),
-                        v -> VerityConfig.GROQ_KEY.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        ConfigCategory sttCategory = ConfigCategory.createBuilder()
-                .name(Component.translatable("verity.config.speechRecognition"))
-                .option(sttProvider)
-                .option(groqKey)
-                .build();
-
-        // ===================== Personalisation =====================
-        Option<Integer> color = Option.<Integer>createBuilder()
-                .name(Component.translatable("verity.configuration.color"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.color.tooltip")))
-                .binding(Binding.generic(0,
-                        () -> VerityConfig.COLOR.get(),
-                        v -> VerityConfig.COLOR.set(v)))
-                .controller(opt -> IntegerSliderControllerBuilder.create(opt)
-                        .range(0, 360)
-                        .step(1)
-                        .formatValue(value -> {
-                            VerityPreviewTexture.applyHue(value);
-                            if (value == 0) {
-                                return Component.literal("0 (Disabled)");
+        ConfigCategory.Builder category = ConfigCategory.createBuilder()
+                .name(Component.literal("AI Settings"))
+                .option(Option.<AiProvider>createBuilder()
+                        .name(Component.literal("AI Provider"))
+                        .description(OptionDescription.of(
+                                Component.literal("The provider used to power the AI.")))
+                        .stateManager(StateManager.createInstant(
+                                AiProvider.OPENAI, VerityConfig.AI_PROVIDER, VerityConfig.AI_PROVIDER::set))
+                        .controller(opt -> EnumControllerBuilder.create(opt).enumClass(AiProvider.class))
+                        .addListener(refreshAiSettings(previousScreen))
+                        .build())
+                .option(ButtonOption.createBuilder()
+                        .name(Component.literal("Local AI Setup (Ollama)"))
+                        .text(Component.literal("Open"))
+                        .description(OptionDescription.of(Component.literal(
+                                "Run Verity's AI on your own PC: free, private, no API key.\n\n"
+                                        + "Installs Ollama and downloads a small model with one click, "
+                                        + "and lists the Ollama models already on this computer.")))
+                        .action((screen, option) -> {
+                            if (screen.pendingChanges()) {
+                                screen.finishOrSave();
                             }
-                            int rgb = Mth.hsvToRgb(value / 360.0f, 1.0f, 1.0f);
-                            return Component.literal("\u2588\u2588 " + value)
-                                    .setStyle(Style.EMPTY.withColor(rgb));
-                        }))
-                .build();
+                            Minecraft.getInstance().setScreen(
+                                    new OllamaSetupScreen(() -> createYACLScreen(previousScreen, true)));
+                        })
+                        .build())
+                .option(Option.<String>createBuilder()
+                        .name(Component.literal("API Key"))
+                        .description(OptionDescription.of(Component.literal(
+                                "API Key of the provider.\nOnly needed if the provider requests one.")))
+                        .binding("", VerityConfig.API_KEY, VerityConfig.API_KEY::set)
+                        .controller(StringControllerBuilder::create)
+                        .build());
 
-        Option<String> customName = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.customName"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.customName.tooltip")))
-                .binding(Binding.generic("Verity",
-                        () -> VerityConfig.VERITY_CUSTOM_NAME.get(),
-                        v -> VerityConfig.VERITY_CUSTOM_NAME.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
+        if (!provider.requiresCustomModel()) {
+            category.option(Option.<Boolean>createBuilder()
+                    .name(Component.literal("Use Custom Model"))
+                    .description(OptionDescription.of(Component.literal(
+                            "Enter a model ID instead of using the Smart or Fast preset.")))
+                    .stateManager(StateManager.createInstant(
+                            false, VerityConfig.USE_CUSTOM_AI_MODEL, VerityConfig.USE_CUSTOM_AI_MODEL::set))
+                    .controller(TickBoxControllerBuilder::create)
+                    .addListener(refreshAiSettings(previousScreen))
+                    .build());
+        }
 
-        Option<String> personality = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.personality"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.personality.tooltip")))
-                .binding(Binding.generic("normal",
-                        () -> VerityConfig.PERSONALITY.get(),
-                        v -> VerityConfig.PERSONALITY.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
+        if (provider == AiProvider.OLLAMA) {
+            List<String> detected = detectedOllamaModels();
+            category.option(Option.<String>createBuilder()
+                    .name(Component.literal("Ollama Model"))
+                    .description(OptionDescription.of(Component.literal(
+                            (detected.isEmpty()
+                                    ? "No Ollama models were found on this computer. "
+                                      + "Use Local AI Setup above to download one."
+                                    : "Detected on this computer:\n" + String.join("\n", detected))
+                                    + "\n\nLeave empty to let Verity pick an installed model automatically.")))
+                    .binding("", VerityConfig.AI_MODEL, VerityConfig.AI_MODEL::set)
+                    .controller(opt -> DropdownStringControllerBuilder.create(opt)
+                            .values(detected)
+                            .allowAnyValue(true)
+                            .allowEmptyValue(true))
+                    .build());
+        } else if (customModel) {
+            category.option(Option.<String>createBuilder()
+                    .name(Component.literal(provider.requiresCustomModel() ? "Ollama Model" : "Custom AI Model"))
+                    .description(OptionDescription.of(Component.literal(
+                            "Exact model ID to send to " + provider + ".")))
+                    .binding("", VerityConfig.AI_MODEL, VerityConfig.AI_MODEL::set)
+                    .controller(StringControllerBuilder::create)
+                    .build());
+        } else {
+            category.option(Option.<AiModelPreset>createBuilder()
+                    .name(Component.literal("AI Model Preset"))
+                    .description(preset -> OptionDescription.of(Component.literal(
+                            (preset == AiModelPreset.SMART
+                                    ? "Higher-quality responses at a low price."
+                                    : "Faster responses at the lowest practical price.")
+                                    + "\nModel: " + preset.getModel(provider))))
+                    .binding(AiModelPreset.SMART, VerityConfig.AI_MODEL_PRESET, VerityConfig.AI_MODEL_PRESET::set)
+                    .controller(opt -> EnumControllerBuilder.create(opt)
+                            .enumClass(AiModelPreset.class)
+                            .valueFormatter(preset -> Component.literal(
+                                    preset == AiModelPreset.SMART ? "Smart" : "Fast")))
+                    .build());
+        }
 
-        ConfigCategory customizationCategory = ConfigCategory.createBuilder()
-                .name(Component.translatable("verity.config.customization"))
-                .option(color)
-                .option(customName)
-                .option(personality)
+        return category
+                .option(Option.<Boolean>createBuilder()
+                        .name(Component.literal("Thinking Mode"))
+                        .description(OptionDescription.of(Component.literal(
+                                "(On supported models)\nMakes the AI think longer before answering.\n\n"
+                                        + "Local models: only applied to models that can think. qwen3 and qwen3.5 "
+                                        + "need it on to use their tools reliably; models without thinking are "
+                                        + "fast either way.")))
+                        .binding(true, VerityConfig.AI_THINK, VerityConfig.AI_THINK::set)
+                        .controller(TickBoxControllerBuilder::create)
+                        .build())
                 .build();
+    }
 
-        // ===================== Advanced =====================
-        Option<String> aiEndpoint = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.aiEndpoint"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.aiEndpoint.tooltip")))
-                .binding(Binding.generic("",
-                        () -> VerityConfig.AI_ENDPOINT.get(),
-                        v -> VerityConfig.AI_ENDPOINT.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        Option<String> ttsEndpoint = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.ttsEndpoint"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.ttsEndpoint.tooltip")))
-                .binding(Binding.generic("",
-                        () -> VerityConfig.TTS_ENDPOINT.get(),
-                        v -> VerityConfig.TTS_ENDPOINT.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        Option<String> sttEndpoint = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.sttEndpoint"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.sttEndpoint.tooltip")))
-                .binding(Binding.generic("",
-                        () -> VerityConfig.STT_ENDPOINT.get(),
-                        v -> VerityConfig.STT_ENDPOINT.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        Option<String> sttModel = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.sttModel"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.sttModel.tooltip")))
-                .binding(Binding.generic("",
-                        () -> VerityConfig.STT_MODEL.get(),
-                        v -> VerityConfig.STT_MODEL.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        Option<String> kokoroModel = Option.<String>createBuilder()
-                .name(Component.translatable("verity.configuration.kokoroModel"))
-                .description(OptionDescription.of(
-                        Component.translatable("verity.configuration.kokoroModel.tooltip")))
-                .binding(Binding.generic("",
-                        () -> VerityConfig.KOKORO_MODEL.get(),
-                        v -> VerityConfig.KOKORO_MODEL.set(v)))
-                .controller(StringControllerBuilder::create)
-                .build();
-
-        ConfigCategory advancedCategory = ConfigCategory.createBuilder()
-                .name(Component.translatable("verity.config.advanced"))
-                .option(aiEndpoint)
-                .option(ttsEndpoint)
-                .option(sttEndpoint)
-                .option(sttModel)
-                .option(kokoroModel)
-                .build();
-
-        // ===================== Assemble =====================
-        return YetAnotherConfigLib.createBuilder()
-                .title(Component.translatable("verity.config.title"))
-                .category(generalCategory)
-                .category(aiSettingsCategory)
-                .category(voiceCategory)
-                .category(sttCategory)
-                .category(customizationCategory)
-                .category(advancedCategory)
-                // Persist changes to disk. ModConfigSpec.ConfigValue.set() only updates the
-                // in-memory config; it does NOT write the .toml file (per its own Javadoc).
-                // YACL calls this Runnable when the screen is closed, so we flush the spec here.
+    private static Screen createYACLScreen(Screen previousScreen, boolean focusAiSettings) {
+        Screen screen = YetAnotherConfigLib.createBuilder()
+                .title(Component.literal("Verity Configuration"))
+                .category(ConfigCategory.createBuilder()
+                        .name(Component.literal("General"))
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("Can Crash"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Allow Verity to kick you from the server.")))
+                                .binding(true, VerityConfig.CAN_CRASH, VerityConfig.CAN_CRASH::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("Play Video"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Play the Verity Edit on the\nstartup of the client.")))
+                                .binding(true, VerityConfig.PLAY_VIDEO, VerityConfig.PLAY_VIDEO::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("Require Verity"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Require 'Verity' in every\nsentence to speak to him.")))
+                                .binding(false, VerityConfig.REQUIRE_VERITY, VerityConfig.REQUIRE_VERITY::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("True Darkness"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Toggle the extreme darkness.")))
+                                .binding(true, VerityConfig.TRUE_DARKNESS, VerityConfig.TRUE_DARKNESS::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("Kill Entities"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Toggles if Verity can kill entities.")))
+                                .binding(true, VerityConfig.KILL_ENTITIES, VerityConfig.KILL_ENTITIES::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("Kill Wildlife"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Toggles if Verity should kill randomly wildlife.\nPigs, sheep, etc")))
+                                .binding(true, VerityConfig.KILL_WILDLIFE, VerityConfig.KILL_WILDLIFE::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("Kill Villagers"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Toggles if Verity should kill villagers.")))
+                                .binding(true, VerityConfig.KILL_VILLAGERS, VerityConfig.KILL_VILLAGERS::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("Immersive Mode"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Disables mod specific UIs to resemble the original series.")))
+                                .binding(false, VerityConfig.IMMERSIVE_MODE, VerityConfig.IMMERSIVE_MODE::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<Integer>createBuilder()
+                                .name(Component.literal("Hostile Day Threshold"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "The amount of in-game days before\nVerity turns into a demon.")))
+                                .binding(5, VerityConfig.DAY_COUNT, VerityConfig.DAY_COUNT::set)
+                                .controller(opt -> IntegerFieldControllerBuilder.create(opt).min(1).max(100))
+                                .build())
+                        .build())
+                .category(createAiCategory(previousScreen))
+                .category(ConfigCategory.createBuilder()
+                        .name(Component.literal("Voice Settings"))
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("Use Text To Speech (TTS)"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Whenever Verity speaks using Text To Speech")))
+                                .binding(true, VerityConfig.USE_TTS, VerityConfig.USE_TTS::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<TTSProvider>createBuilder()
+                                .name(Component.literal("Text To Speech Provider"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Provider to use for Text To Speech")))
+                                .binding(TTSProvider.LOCAL, VerityConfig.TTS_PROVIDER, VerityConfig.TTS_PROVIDER::set)
+                                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(TTSProvider.class))
+                                .build())
+                        .option(Option.<VerityVoice>createBuilder()
+                                .name(Component.literal("Voice"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Choose the voice Verity has (GROQ, Local)")))
+                                .binding(VerityVoice.DANIEL, VerityClient::readVoice,
+                                        newValue -> VerityConfig.VOICE.set(newValue.name()))
+                                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(VerityVoice.class))
+                                .build())
+                        .option(Option.<String>createBuilder()
+                                .name(Component.literal("TTS API Key"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Your TTS API Key (Cartesia)")))
+                                .binding("", VerityConfig.TTS_API_KEY, VerityConfig.TTS_API_KEY::set)
+                                .controller(StringControllerBuilder::create)
+                                .build())
+                        .option(Option.<TTSLanguage>createBuilder()
+                                .name(Component.literal("TTS Language"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "The language Verity speaks (Cartesia)")))
+                                .binding(TTSLanguage.English,
+                                        () -> VerityConfig.TTS_LANGUAGE.get(),
+                                        VerityConfig.TTS_LANGUAGE::set)
+                                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(TTSLanguage.class))
+                                .build())
+                        .option(Option.<String>createBuilder()
+                                .name(Component.literal("Advanced TTS Voice"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "The voice the selected TTS Provider uses (Cartesia Voice ID, Kokoro)")))
+                                .binding("am_fenrir", VerityConfig.ENDPOINT_VOICE, VerityConfig.ENDPOINT_VOICE::set)
+                                .controller(StringControllerBuilder::create)
+                                .build())
+                        .build())
+                .category(ConfigCategory.createBuilder()
+                        .name(Component.literal("Speech Recognition"))
+                        .option(Option.<STTProvider>createBuilder()
+                                .name(Component.literal("Recognition Provider"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Provider to use for Text To Speech")))
+                                .binding(STTProvider.NATIVE, VerityConfig.STT_PROVIDER, VerityConfig.STT_PROVIDER::set)
+                                .controller(opt -> EnumControllerBuilder.create(opt).enumClass(STTProvider.class))
+                                .build())
+                        .option(Option.<String>createBuilder()
+                                .name(Component.literal("Groq API Key"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "API Key for the groq Speech Recognition")))
+                                .binding("", VerityConfig.GROQ_KEY, VerityConfig.GROQ_KEY::set)
+                                .controller(StringControllerBuilder::create)
+                                .build())
+                        .build())
+                .category(ConfigCategory.createBuilder()
+                        .name(Component.literal("Personalisation"))
+                        .option(Option.<Integer>createBuilder()
+                                .name(Component.literal("Custom Color [HUE]"))
+                                .description(OptionDescription.createBuilder()
+                                        .text(Component.literal("0 = Original Colors. 1-360 = Hue Tint."))
+                                        .image(VerityPreviewTexture.id(), 100, 100)
+                                        .build())
+                                .binding(0, VerityConfig.COLOR, VerityConfig.COLOR::set)
+                                .controller(opt -> IntegerSliderControllerBuilder.create(opt)
+                                        .range(0, 360)
+                                        .step(1)
+                                        .formatValue(value -> {
+                                            VerityPreviewTexture.applyHue(value);
+                                            if (value == 0) {
+                                                return Component.literal("0 (Default)");
+                                            }
+                                            int rgb = Mth.hsvToRgb(value / 360.0F, 1.0F, 1.0F);
+                                            return Component.literal("██ " + value)
+                                                    .withStyle(Style.EMPTY.withColor(rgb));
+                                        }))
+                                .build())
+                        .option(Option.<String>createBuilder()
+                                .name(Component.literal("Custom Name"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Rename Verity to anything you want!")))
+                                .binding("Verity", VerityConfig.VERITY_CUSTOM_NAME, VerityConfig.VERITY_CUSTOM_NAME::set)
+                                .controller(StringControllerBuilder::create)
+                                .build())
+                        .option(Option.<String>createBuilder()
+                                .name(Component.literal("Personality"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Can conflict when changed multiple\ntimes in one world")))
+                                .binding("", VerityConfig.PERSONALITY, VerityConfig.PERSONALITY::set)
+                                .controller(StringControllerBuilder::create)
+                                .build())
+                        .build())
+                .category(ConfigCategory.createBuilder()
+                        .name(Component.literal("Advanced"))
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.literal("Developer Mode"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Turns on developer mode (more logs)")))
+                                .binding(false, VerityConfig.DEV_MODE, VerityConfig.DEV_MODE::set)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<String>createBuilder()
+                                .name(Component.literal("AI URL"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Custom URL for dedicated AI servers")))
+                                .binding("", VerityConfig.AI_ENDPOINT, VerityConfig.AI_ENDPOINT::set)
+                                .controller(StringControllerBuilder::create)
+                                .build())
+                        .option(Option.<String>createBuilder()
+                                .name(Component.literal("Text To Speech URL"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Custom URL for dedicated TTS servers.")))
+                                .binding("", VerityConfig.TTS_ENDPOINT, VerityConfig.TTS_ENDPOINT::set)
+                                .controller(StringControllerBuilder::create)
+                                .build())
+                        .option(Option.<String>createBuilder()
+                                .name(Component.literal("Speech Recognition URL"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Custom URL for dedicated SR servers.")))
+                                .binding("", VerityConfig.STT_ENDPOINT, VerityConfig.STT_ENDPOINT::set)
+                                .controller(StringControllerBuilder::create)
+                                .build())
+                        .option(Option.<String>createBuilder()
+                                .name(Component.literal("Kokoro Model"))
+                                .description(OptionDescription.of(Component.literal(
+                                        "Model used by Kokoro.")))
+                                .binding("", VerityConfig.KOKORO_MODEL, VerityConfig.KOKORO_MODEL::set)
+                                .controller(StringControllerBuilder::create)
+                                .build())
+                        .build())
                 .save(() -> VerityConfig.SPEC.save())
+                .screenInit(yacl -> {
+                    if (focusAiSettings) {
+                        yacl.tabNavigationBar.selectTab(1, false);
+                    }
+                })
                 .build()
                 .generateScreen(previousScreen);
+        lastScreen = screen;
+        return screen;
     }
 }

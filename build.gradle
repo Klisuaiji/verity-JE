@@ -18,6 +18,11 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+configurations {
+    // Resolved only when the jar is assembled; see the note in dependencies {}.
+    langchainHttpJdk
+}
+
 repositories {
     // NeoForge artifacts mirror (SJTUG BMCLAPI); required by ModDevGradle.
     // maven.neoforged.net is unreachable in this environment.
@@ -198,6 +203,21 @@ dependencies {
         }
     }
 
+    // langchain4j-http-client only declares the HttpClientBuilder SPI; a concrete
+    // implementation must be present or every AI call dies with
+    // "No HTTP client has been found in the classpath".
+    //
+    // This one CANNOT go through jarJar: jarJar writes the jar into META-INF/jarjar but
+    // omits it from META-INF/jarjar/metadata.json, and NeoForge only loads nested jars
+    // that metadata lists — so the classes were never visible (verified in-game:
+    // NoClassDefFoundError: dev/langchain4j/http/client/jdk/JdkHttpClientBuilder).
+    // Its classes are unpacked straight into the mod jar instead, and
+    // stageDevLibraries mirrors them into build/classes for dev runs.
+    compileOnly("dev.langchain4j:langchain4j-http-client-jdk:1.18.0") {
+        exclude group: "org.slf4j", module: "slf4j-api"
+    }
+    langchainHttpJdk("dev.langchain4j:langchain4j-http-client-jdk:1.18.0") { transitive = false }
+
     // 6.0.0 Ollama installer extracts model archives with zstd (io.airlift.compress).
     // The official jar embedded aircompressor 0.27; declare + jarJar it here so the
     // new ollama/* classes compile and Ollama model setup works at runtime.
@@ -231,6 +251,9 @@ dependencies {
                 include 'com/k2fsa/**', 'sherpa-onnx/**'
             }
         }
+        from(zipTree(configurations.langchainHttpJdk.singleFile)) {
+            include 'dev/langchain4j/http/client/jdk/**'
+        }
     }
 
     // ── dev-run parity ─────────────────────────────────────────────────────────
@@ -250,6 +273,7 @@ dependencies {
             include 'META-INF/jarjar/**'
             include 'com/k2fsa/**'
             include 'sherpa-onnx/**'
+            include 'dev/langchain4j/http/client/jdk/**'
         }
         into layout.buildDirectory.dir('classes/java/main')
         // The same files are produced by compileJava; never let this task look stale.

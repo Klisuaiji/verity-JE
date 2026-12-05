@@ -471,17 +471,21 @@ public class AiAPI {
                 });
             }
             return answer;
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            // Catch Throwable, not Exception: a missing class or a bad linkage error
+            // (NoClassDefFoundError and friends) used to escape this method and kill the
+            // inference worker, leaving the player with no answer and no message at all.
             boolean unreachable = isCausedBy(e, ConnectException.class);
             if (VerityConfig.DEV_MODE.get()) {
                 e.printStackTrace();
             } else if (unreachable) {
                 Verity.LOGGER.warn("[Verity AI] Connection to AI failed.");
             } else {
-                Verity.LOGGER.error("[Verity AI] Failed: {}", e.getMessage());
+                Verity.LOGGER.error("[Verity AI] Failed: {}", e.toString());
             }
             showSetupHint();
-            return unreachable ? "I can't think right now... (Connection Error)" : "ERROR: " + e.getMessage();
+            String detail = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+            return unreachable ? "I can't think right now... (Connection Error)" : "ERROR: " + detail;
         }
     }
 

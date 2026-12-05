@@ -7,6 +7,8 @@ package varmite.verity.entity.llm.builder;
 import java.time.Duration;
 import java.util.Map;
 
+import dev.langchain4j.http.client.HttpClientBuilder;
+import dev.langchain4j.http.client.jdk.JdkHttpClientBuilder;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.googleai.GeminiThinkingConfig;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
@@ -18,6 +20,14 @@ import varmite.verity.VerityConfig;
 import varmite.verity.types.AiProvider;
 
 public class LLMBuilder {
+    /**
+     * langchain4j resolves its HTTP client through {@code ServiceLoader}, and a nested
+     * JarJar library's {@code META-INF/services} entry is invisible to that lookup at
+     * runtime ("No HTTP client has been found in the classpath"). Every model is given
+     * an explicit JDK client so AI works in the packaged jar and in dev runs alike.
+     */
+    private static final HttpClientBuilder HTTP_CLIENT =
+            new JdkHttpClientBuilder().connectTimeout(Duration.ofSeconds(15));
     private AiProvider provider;
     private String model;
     private String endpoint;
@@ -74,6 +84,7 @@ public class LLMBuilder {
                     .think(this.ollamaThink)
                     .timeout(Duration.ofMinutes(5L))
                     .maxRetries(0)
+                    .httpClientBuilder(HTTP_CLIENT)
                     .defaultRequestParameters(OllamaChatRequestParameters.builder().keepAlive(1800).build())
                     .logResponses(VerityConfig.DEV_MODE.get())
                     .build();
@@ -83,6 +94,7 @@ public class LLMBuilder {
                         .apiKey(this.apiKey)
                         .modelName(this.model)
                         .returnThinking(this.thinking)
+                        .httpClientBuilder(HTTP_CLIENT)
                         .logResponses(VerityConfig.DEV_MODE.get());
                 if (isOpenAiReasoningModel()) {
                     builder.reasoningEffort(this.thinking ? "medium" : "none");
@@ -96,6 +108,7 @@ public class LLMBuilder {
                         .apiKey(this.apiKey)
                         .modelName(this.model)
                         .temperature(0.8)
+                        .httpClientBuilder(HTTP_CLIENT)
                         .logResponses(VerityConfig.DEV_MODE.get());
                 if (this.model.startsWith("gemini-3.5-")) {
                     // Same intent as the original's thinkingBudget(-1 / 0): -1 leaves
@@ -113,6 +126,7 @@ public class LLMBuilder {
                         .modelName(this.model)
                         .returnThinking(this.thinking)
                         .temperature(0.8)
+                        .httpClientBuilder(HTTP_CLIENT)
                         .logResponses(VerityConfig.DEV_MODE.get());
                 if (isGptOssModel()) {
                     builder.reasoningEffort(this.thinking ? "medium" : "low")
@@ -127,6 +141,7 @@ public class LLMBuilder {
                         .modelName(this.model)
                         .returnThinking(this.thinking)
                         .temperature(0.8)
+                        .httpClientBuilder(HTTP_CLIENT)
                         .logResponses(VerityConfig.DEV_MODE.get());
                 if (isGptOssModel()) {
                     builder.customParameters(Map.of("reasoning",
@@ -138,6 +153,7 @@ public class LLMBuilder {
                     .apiKey(this.apiKey)
                     .modelName(this.model)
                     .temperature(0.8)
+                    .httpClientBuilder(HTTP_CLIENT)
                     .logResponses(VerityConfig.DEV_MODE.get())
                     .build();
         };
