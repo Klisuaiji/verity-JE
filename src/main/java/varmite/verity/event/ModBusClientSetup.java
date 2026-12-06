@@ -29,7 +29,9 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import varmite.verity.client.AudioHudRenderer;
 import varmite.verity.client.VerityPreviewTexture;
+import varmite.verity.VerityConfig;
 import varmite.verity.entity.llm.AiAPI;
+import varmite.verity.entity.llm.builder.LocalTTSBuilder;
 import varmite.verity.entity.ModEntities;
 import varmite.verity.entity.veritybox.rendering.BoxRenderer;
 import varmite.verity.entity.utils.SphereEntityRenderer;
@@ -83,6 +85,35 @@ public class ModBusClientSetup {
             AiAPI.initLocalSTT();
         });
         event.enqueueWork(ModBusClientSetup::initOllamaSetup);
+        event.enqueueWork(ModBusClientSetup::runVoiceSelfTest);
+    }
+
+    /**
+     * Developer Mode runs one throw-away synthesis at startup and logs the result. It
+     * warms both bundled voices (English + Chinese) so the first spoken line in game is
+     * instant, and it makes "the voice is silent / broken" reports diagnosable from the
+     * log alone.
+     */
+    private static void runVoiceSelfTest() {
+        if (!VerityConfig.DEV_MODE.get()) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            String sample = "\u4f60\u597d\uff0c\u6211\u662f Verity\u3002Hello!";
+            long started = System.currentTimeMillis();
+            byte[] pcm = LocalTTSBuilder.generateSpeech(sample);
+            long elapsed = System.currentTimeMillis() - started;
+            if (pcm == null || pcm.length == 0) {
+                Verity.LOGGER.error("[Verity Local TTS] Dev-mode voice self-test produced no audio.");
+                return;
+            }
+            float rate = LocalTTSBuilder.getFormat().getSampleRate();
+            long millis = (long) (pcm.length / 2) * 1000L / (long) rate;
+            Verity.LOGGER.info("[Verity Local TTS] Dev-mode voice self-test: {} ms of audio at {} Hz ({} ms wall clock).",
+                    millis, rate, elapsed);
+        }, "verity-tts-selftest");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private static void initOllamaSetup() {

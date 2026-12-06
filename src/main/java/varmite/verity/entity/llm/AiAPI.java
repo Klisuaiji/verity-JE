@@ -941,6 +941,11 @@ public class AiAPI {
                     return;
                 }
                 AudioFormat format = LocalTTSBuilder.getFormat();
+                if (VerityConfig.DEV_MODE.get()) {
+                    long millis = (long) (pcmData.length / 2) * 1000L / (long) format.getSampleRate();
+                    Verity.LOGGER.info("[Verity Local TTS] Generated {} ms of speech at {} Hz.", millis,
+                            format.getSampleRate());
+                }
                 DataLine.Info info = new DataLine.Info(SourceDataLine.class, format);
                 try (SourceDataLine line = (SourceDataLine) AudioSystem.getLine(info)) {
                     line.open(format);

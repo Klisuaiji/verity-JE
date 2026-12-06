@@ -4,7 +4,12 @@ import java.util.Map;
 
 public enum TTSLanguage {
     English,
-    German;
+    German,
+    /**
+     * Cartesia's {@code zh} locale. The bundled local Piper voices pick their language
+     * from the reply text itself, so this value only affects cloud providers.
+     */
+    Chinese;
 
     private static final Map<TTSLanguage, String> LANG_CODES;
 
@@ -13,7 +18,6 @@ public enum TTSLanguage {
     }
 
     static {
-        LANG_CODES = Map.ofEntries(Map.entry(English, "en"), Map.entry(German, "de"));
+        LANG_CODES = Map.ofEntries(Map.entry(English, "en"), Map.entry(German, "de"), Map.entry(Chinese, "zh"));
     }
 }
-

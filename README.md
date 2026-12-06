@@ -42,6 +42,16 @@ The first build needs internet for NeoForge, Minecraft and langchain4j. On Windo
 
 Open **Mods → Verity JE → Config** (YACL) or edit `config/verity-common.toml`. The spec is COMMON so dedicated servers can read story and kill switches while ticking. AI keys, models, voices and endpoints are all exposed in the screen; the **Local AI Setup (Ollama)** button installs Ollama and downloads a small model for you.
 
+## Voice
+
+`Text To Speech Provider = Local (Offline)` synthesises on your own machine with the Piper voices bundled in the jar. Two are shipped: `en_US-ryan-medium` and `zh_CN-huayan-medium`, sharing one espeak-ng data directory. The local voice follows the text instead of a setting, so a Chinese reply is read by the Chinese voice, an English reply by the English one, and a mixed sentence (`Verity 会说话了`) is stitched together from both, sample-aligned at 22.05 kHz. `TTS Language` therefore only picks the locale for the cloud providers (Groq, Kokoro, Cartesia).
+
+Local synthesis uses the optional sherpa-onnx engine. When that jar is missing the mod degrades to silence instead of crashing, and `Developer Mode` runs one voice self-test at startup that logs both engines and a sample synthesis, which is the fastest way to diagnose a silent voice.
+
+## Localisation
+
+The YACL config screen is driven by translation keys (`verity.configuration.*`, `verity.config.*`, `verity.enum.*`), so it follows the game language instead of hard-coding English like the original UI does. Complete `en_us` and `zh_cn`/`zh_tw`/`zh_hk` sets ship in `assets/verity/lang`; the remaining languages fall back to `en_us` for keys they do not define yet.
+
 ## Commands
 
 | Command | Permission | Effect |
