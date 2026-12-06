@@ -35,5 +35,4 @@ killed the demon" and paste the relevant log lines.
 
 ## Legal
 
-- [ ] I have the right to submit this code and understand this repository is
-      **All Rights Reserved** — no compiled artifact will be redistributed.
+- [ ] I have the right to submit this code under this repository's **GPL-3.0** license.

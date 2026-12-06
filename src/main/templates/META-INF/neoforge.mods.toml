@@ -22,10 +22,8 @@ issueTrackerURL="https://github.com/Klisuaiji/verity-JE/issues"
 description='''
 Hello, I'm Verity, your personal helper friend! Ask me anything, I know everything.
 
-This build is the NeoForge 1.21.1 port of Verity JE, rebuilt from decompiled sources.
-It is NOT an official release and is published All Rights Reserved (ARR): no compiled
-jar may be redistributed, and commercial use is refused. See the repository README
-and LICENSE for the full statement.
+Unofficial NeoForge 1.21.1 port of Verity JE, rebuilt from decompiled sources.
+Licensed under GPL-3.0 (see LICENSE). Original Verity content belongs to ThatMob.
 '''
 
 [[dependencies.${mod_id}]]

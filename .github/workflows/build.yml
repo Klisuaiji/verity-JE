@@ -32,5 +32,13 @@ jobs:
       - name: Compile and assemble
         run: ./gradlew build --no-daemon
 
-      # No artifact upload on purpose: this repository is All Rights Reserved and
-      # does not distribute compiled jars. Build locally for personal play.
+      - name: Verify jar was produced
+        run: ls -lh build/libs/
+
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: verity-jar-${{ github.run_number }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 90

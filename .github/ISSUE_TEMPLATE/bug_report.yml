@@ -78,5 +78,5 @@ body:
       options:
         - label: I searched existing issues before opening this report.
           required: true
-        - label: I understand this repository is All Rights Reserved and cannot redistribute builds.
+        - label: I understand this project is licensed under GPL-3.0.
           required: true
