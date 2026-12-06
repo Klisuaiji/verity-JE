@@ -60,5 +60,5 @@ Original Verity JE code, assets and trademarks remain the property of ThatMob / 
 ## Credits
 
 - **ThatMob / Varmite** — original mod and all original assets.
-- **Kulisajii (苦力酸菌)** — decompilation, port and maintenance.
+- **Kulisajii** — decompilation, port and maintenance.
 - GeckoLib, YetAnotherConfigLib, langchain4j and sherpa-onnx.
