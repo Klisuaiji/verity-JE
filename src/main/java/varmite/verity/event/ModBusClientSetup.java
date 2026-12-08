@@ -94,9 +94,9 @@ public class ModBusClientSetup {
 
     /**
      * Developer Mode runs one throw-away synthesis at startup and logs the result. It
-     * warms both bundled voices (English + Chinese) so the first spoken line in game is
-     * instant, and it makes "the voice is silent / broken" reports diagnosable from the
-     * log alone.
+     * also warms the offline voice (and triggers the one-off model download) so the
+     * first spoken line in game is instant, and it makes "the voice is silent / broken"
+     * reports diagnosable from the log alone.
      */
     /**
      * Developer Mode dumps the advancement picture once per session: what the server
@@ -150,7 +150,12 @@ public class ModBusClientSetup {
             return;
         }
         Thread thread = new Thread(() -> {
-            String sample = "\u4f60\u597d\uff0c\u6211\u662f Verity\u3002Hello!";
+            String sample = "Hello, I am Verity.";
+            LocalTTSBuilder.init();
+            if (!LocalTTSBuilder.awaitReady(120_000L)) {
+                Verity.LOGGER.error("[Verity Local TTS] Dev-mode voice self-test produced no audio.");
+                return;
+            }
             long started = System.currentTimeMillis();
             byte[] pcm = LocalTTSBuilder.generateSpeech(sample);
             long elapsed = System.currentTimeMillis() - started;

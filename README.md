@@ -38,15 +38,21 @@ Unofficial NeoForge 1.21.1 port of **Verity JE** — an AI companion that lives 
 
 The first build needs internet for NeoForge, Minecraft and langchain4j. On Windows use `gradlew.bat`. Every push and pull request also runs a GitHub Actions build and uploads the jar as an artifact.
 
+See [CHANGELOG.md](CHANGELOG.md) for what changed between ports and which commit each fix came from.
+
 ## Configure
 
 Open **Mods → Verity JE → Config** (YACL) or edit `config/verity-common.toml`. The spec is COMMON so dedicated servers can read story and kill switches while ticking. AI keys, models, voices and endpoints are all exposed in the screen; the **Local AI Setup (Ollama)** button installs Ollama and downloads a small model for you.
 
 ## Voice
 
-`Text To Speech Provider = Local (Offline)` synthesises on your own machine with the Piper voices bundled in the jar. Two are shipped: `en_US-ryan-medium` and `zh_CN-huayan-medium`, sharing one espeak-ng data directory. The local voice follows the text instead of a setting, so a Chinese reply is read by the Chinese voice, an English reply by the English one, and a mixed sentence (`Verity 会说话了`) is stitched together from both, sample-aligned at 22.05 kHz. `TTS Language` therefore only picks the locale for the cloud providers (Groq, Kokoro, Cartesia).
+`Text To Speech Provider = Local (Offline)` synthesises on your own machine with the Piper `en_US-ryan-medium` voice. The model is **not** in the jar: the first time the voice is used it downloads a ~65 MB pack into `verity/voice/piper.zip`, unpacks it to `verity/voice/engine` and reuses it from there, so later launches are silent-free of network traffic. Until the download finishes Verity simply stays quiet, and a failed download is retried on the next launch.
 
-Local synthesis uses the optional sherpa-onnx engine. When that jar is missing the mod degrades to silence instead of crashing, and `Developer Mode` runs one voice self-test at startup that logs both engines and a sample synthesis, which is the fastest way to diagnose a silent voice.
+Move the whole `verity/voice` folder to another machine to avoid the download again. `-Dverity.voicePackUrl=<url>` overrides the source, which is how a self-hosted mirror or the CI test points at its own copy.
+
+The offline voice speaks English. Chinese replies need a cloud voice (`TTS Language = 中文` is what tells Groq / Cartesia which locale to use) — there is no bundled Chinese model any more.
+
+Local synthesis uses the optional sherpa-onnx engine. When that jar is missing the mod degrades to silence instead of crashing, and `Developer Mode` runs one voice self-test at startup that logs the model path, the sample rate and a sample synthesis, which is the fastest way to diagnose a silent voice.
 
 ## Localisation
 

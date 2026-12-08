@@ -145,7 +145,7 @@
   "verity.configuration.ttsEndpoint": "文字轉語音地址",
   "verity.configuration.ttsEndpoint.tooltip": "專用 TTS 伺服器的自定義 URL。",
   "verity.configuration.ttsLanguage": "TTS 語言",
-  "verity.configuration.ttsLanguage.tooltip": "Verity 説話使用的語言。\n\n雲端語音用它作為語言區域。本地語音則是自動的：中文由內置中文音色朗讀，其餘由英文音色朗讀。",
+  "verity.configuration.ttsLanguage.tooltip": "Verity 講嘢嘅語言。\n\n雲端語音用佢做語言代碼；本機語音第一次用嗰陣會聯網下載一個英文模型。",
   "verity.configuration.ttsProvider": "文字轉語音提供商",
   "verity.configuration.ttsProvider.tooltip": "用於文字轉語音的服務商。",
   "verity.configuration.useCustomAiModel": "使用自定義模型",
@@ -230,5 +230,8 @@
   "verity.msg.tts_tokens_out": "你的 TTS 額度已用盡！請嘗試切換到原生 TTS。",
   "verity.msg.tutorial_easy": "（簡易）",
   "verity.msg.tutorial_local": "（無限制、本地運行）",
-  "verity.msg.while_talking": "§c他在説話時你不能這麼做。"
+  "verity.msg.while_talking": "§c他在説話時你不能這麼做。",
+  "verity.voice.downloading": "Verity 正在下載語音模型（約 65 MB），下載完成前唔會出聲。",
+  "verity.voice.failed": "語音模型下載失敗，本機語音會保持靜音。",
+  "verity.voice.ready": "Verity 嘅語音已經準備好。"
 }

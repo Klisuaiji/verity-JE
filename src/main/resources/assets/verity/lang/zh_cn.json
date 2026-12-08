@@ -145,7 +145,7 @@
   "verity.configuration.ttsEndpoint": "文字转语音地址",
   "verity.configuration.ttsEndpoint.tooltip": "专用 TTS 服务器的自定义 URL。",
   "verity.configuration.ttsLanguage": "TTS 语言",
-  "verity.configuration.ttsLanguage.tooltip": "Verity 说话使用的语言。\n\n云端语音用它作为语言区域。本地语音则是自动的：中文由内置中文音色朗读，其余由英文音色朗读。",
+  "verity.configuration.ttsLanguage.tooltip": "Verity 说话的语言。\n\n云端语音用它作为语言代码；本地语音首次使用时联网下载一个英文模型。",
   "verity.configuration.ttsProvider": "文字转语音提供商",
   "verity.configuration.ttsProvider.tooltip": "用于文字转语音的服务商。",
   "verity.configuration.useCustomAiModel": "使用自定义模型",
@@ -230,5 +230,8 @@
   "verity.msg.tts_tokens_out": "你的 TTS 额度已用尽！请尝试切换到原生 TTS。",
   "verity.msg.tutorial_easy": "（简易）",
   "verity.msg.tutorial_local": "（无限制、本地运行）",
-  "verity.msg.while_talking": "§c他在说话时你不能这么做。"
+  "verity.msg.while_talking": "§c他在说话时你不能这么做。",
+  "verity.voice.downloading": "Verity 正在下载语音模型（约 65 MB），下载完成前不会出声。",
+  "verity.voice.failed": "语音模型下载失败，本地语音将保持静音。",
+  "verity.voice.ready": "Verity 的语音已就绪。"
 }

@@ -5,8 +5,8 @@ import java.util.Map;
 /**
  * Locale sent to cloud TTS providers (Cartesia and any OpenAI-compatible endpoint).
  *
- * <p>The bundled local Piper voices ignore this value: they pick the voice from the text
- * itself, so a Chinese or English reply is spoken correctly whatever is selected here.
+ * <p>The offline Piper voice ignores this value: it downloads one English model on first
+ * use, so this only chooses the locale for the cloud providers.
  */
 public enum TTSLanguage {
     English,

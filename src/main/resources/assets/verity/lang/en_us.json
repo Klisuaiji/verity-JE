@@ -145,7 +145,7 @@
   "verity.configuration.ttsEndpoint": "Text To Speech URL",
   "verity.configuration.ttsEndpoint.tooltip": "Custom URL for dedicated TTS servers.",
   "verity.configuration.ttsLanguage": "TTS Language",
-  "verity.configuration.ttsLanguage.tooltip": "The language Verity speaks.\n\nCloud voices use it as the locale. The local voice is automatic: Chinese text is spoken by the built-in Chinese voice, everything else by the English one.",
+  "verity.configuration.ttsLanguage.tooltip": "The language Verity speaks.\n\nCloud voices use it as the locale. The local voice now downloads one English model the first time it is used.",
   "verity.configuration.ttsProvider": "Text To Speech Provider",
   "verity.configuration.ttsProvider.tooltip": "Provider to use for Text To Speech",
   "verity.configuration.useCustomAiModel": "Use Custom Model",
@@ -230,5 +230,8 @@
   "verity.msg.tts_tokens_out": "You ran out of TTS tokens! Try switching to Native TTS.",
   "verity.msg.tutorial_easy": " (Easy)",
   "verity.msg.tutorial_local": " (No limits and local)",
-  "verity.msg.while_talking": "§cYou can't do this while he's talking."
+  "verity.msg.while_talking": "§cYou can't do this while he's talking.",
+  "verity.voice.downloading": "Verity is downloading her voice (about 65 MB). She stays silent until it finishes.",
+  "verity.voice.failed": "Could not download the voice model — the local voice will stay silent.",
+  "verity.voice.ready": "Verity's voice is ready."
 }
