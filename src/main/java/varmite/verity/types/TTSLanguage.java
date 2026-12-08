@@ -2,12 +2,16 @@ package varmite.verity.types;
 
 import java.util.Map;
 
+/**
+ * Locale sent to cloud TTS providers (Cartesia and any OpenAI-compatible endpoint).
+ *
+ * <p>The bundled local Piper voices ignore this value: they pick the voice from the text
+ * itself, so a Chinese or English reply is spoken correctly whatever is selected here.
+ */
 public enum TTSLanguage {
     English,
-    German,
     /**
-     * Cartesia's {@code zh} locale. The bundled local Piper voices pick their language
-     * from the reply text itself, so this value only affects cloud providers.
+     * Cartesia's {@code zh} locale.
      */
     Chinese;
 
@@ -18,6 +22,6 @@ public enum TTSLanguage {
     }
 
     static {
-        LANG_CODES = Map.ofEntries(Map.entry(English, "en"), Map.entry(German, "de"), Map.entry(Chinese, "zh"));
+        LANG_CODES = Map.ofEntries(Map.entry(English, "en"), Map.entry(Chinese, "zh"));
     }
 }

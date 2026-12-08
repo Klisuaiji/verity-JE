@@ -1,4 +1,6 @@
 {
+  "advancements.verity.badday.description": "Verity seems weird today.",
+  "advancements.verity.badday.title": "Bad Day",
   "advancements.verity.badkarma.description": "Make Verity mad.",
   "advancements.verity.badkarma.title": "I have feelings too",
   "advancements.verity.favoritesong.description": "Ask Verity to play his favorite song.",
@@ -13,6 +15,8 @@
   "advancements.verity.root.title": "Hello, I'm Verity",
   "advancements.verity.talk.description": "Introduce yourself.",
   "advancements.verity.talk.title": "Talk to Verity",
+  "advancements.verity.threedays.description": "What does he mean by that?",
+  "advancements.verity.threedays.title": "Something is coming in 3 days",
   "advancements.verity.village.description": "Ask Verity for the nearest village.",
   "advancements.verity.village.title": "Don't go east",
   "category.verity.keys": "Verity Mod",
@@ -173,7 +177,6 @@
   "verity.enum.sttprovider.whisper": "Whisper (Offline)",
   "verity.enum.ttslanguage.chinese": "Chinese (Mandarin)",
   "verity.enum.ttslanguage.english": "English",
-  "verity.enum.ttslanguage.german": "German",
   "verity.enum.ttsprovider.cartesia": "Cartesia",
   "verity.enum.ttsprovider.groq": "Groq",
   "verity.enum.ttsprovider.kokoro": "Kokoro",

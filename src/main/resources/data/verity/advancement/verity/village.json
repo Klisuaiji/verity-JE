@@ -2,13 +2,13 @@
   "parent": "verity:verity/talk",
   "display": {
     "icon": {
-      "item": "minecraft:emerald"
+      "id": "minecraft:emerald"
     },
     "title": {
-      "text": "Don't go east"
+      "translate": "advancements.verity.village.title"
     },
     "description": {
-      "text": "Ask Verity for the nearest village."
+      "translate": "advancements.verity.village.description"
     },
     "frame": "task",
     "show_toast": true,

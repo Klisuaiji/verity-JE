@@ -1,13 +1,13 @@
 {
   "display": {
     "icon": {
-      "item": "verity:verity_item"
+      "id": "verity:verity_item"
     },
     "title": {
-      "text": "Hello, I'm Verity"
+      "translate": "advancements.verity.root.title"
     },
     "description": {
-      "text": "Your minecraft helper friend."
+      "translate": "advancements.verity.root.description"
     },
     "background": "minecraft:textures/block/yellow_wool.png",
     "frame": "task",

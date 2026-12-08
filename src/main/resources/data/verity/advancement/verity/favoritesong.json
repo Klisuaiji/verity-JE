@@ -2,13 +2,13 @@
   "parent": "verity:verity/talk",
   "display": {
     "icon": {
-      "item": "verity:verity_disc"
+      "id": "verity:verity_disc"
     },
     "title": {
-      "text": "Favorite Song"
+      "translate": "advancements.verity.favoritesong.title"
     },
     "description": {
-      "text": "Ask Verity to play his favorite song."
+      "translate": "advancements.verity.favoritesong.description"
     },
     "frame": "task",
     "show_toast": true,

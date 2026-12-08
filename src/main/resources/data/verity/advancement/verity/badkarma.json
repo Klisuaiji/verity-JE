@@ -2,13 +2,13 @@
   "parent": "verity:verity/karmachange",
   "display": {
     "icon": {
-      "item": "minecraft:rotten_flesh"
+      "id": "minecraft:rotten_flesh"
     },
     "title": {
-      "text": "I have feelings too"
+      "translate": "advancements.verity.badkarma.title"
     },
     "description": {
-      "text": "Make Verity mad."
+      "translate": "advancements.verity.badkarma.description"
     },
     "frame": "task",
     "show_toast": true,

@@ -2,13 +2,13 @@
   "parent": "verity:verity/root",
   "display": {
     "icon": {
-      "item": "verity:verity_item"
+      "id": "verity:verity_item"
     },
     "title": {
-      "text": "Talk to Verity"
+      "translate": "advancements.verity.talk.title"
     },
     "description": {
-      "text": "Introduce yourself."
+      "translate": "advancements.verity.talk.description"
     },
     "frame": "task",
     "show_toast": true,

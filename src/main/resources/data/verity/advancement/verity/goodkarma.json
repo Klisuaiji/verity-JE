@@ -2,13 +2,13 @@
   "parent": "verity:verity/karmachange",
   "display": {
     "icon": {
-      "item": "minecraft:diamond"
+      "id": "minecraft:diamond"
     },
     "title": {
-      "text": "Friendy Minecraft Helper"
+      "translate": "advancements.verity.goodkarma.title"
     },
     "description": {
-      "text": "Make Verity happy."
+      "translate": "advancements.verity.goodkarma.description"
     },
     "frame": "task",
     "show_toast": true,

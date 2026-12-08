@@ -21,7 +21,11 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementNode;
+import java.util.TreeSet;
 import varmite.verity.client.render.BedrockPolyMesh;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -94,6 +98,53 @@ public class ModBusClientSetup {
      * instant, and it makes "the voice is silent / broken" reports diagnosable from the
      * log alone.
      */
+    /**
+     * Developer Mode dumps the advancement picture once per session: what the server
+     * loaded and what actually reached the client. A missing root, a data-pack parse
+     * error and a visibility rule that hides the whole tab all look identical in game
+     * ("no achievements"), and this log line separates them.
+     */
+    private static boolean advancementSnapshotDone;
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (advancementSnapshotDone || !VerityConfig.DEV_MODE.get()) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.getConnection() == null) {
+            return;
+        }
+        advancementSnapshotDone = true;
+
+        var server = minecraft.getSingleplayerServer();
+        if (server != null) {
+            TreeSet<String> loaded = new TreeSet<>();
+            for (AdvancementHolder holder : server.getAdvancements().getAllAdvancements()) {
+                if (holder.id().getNamespace().equals(Verity.MOD_ID)) {
+                    loaded.add(holder.id().toString());
+                }
+            }
+            Verity.LOGGER.info("[Verity Advancements] Server loaded {} verity advancements: {}", loaded.size(), loaded);
+        }
+
+        var tree = minecraft.getConnection().getAdvancements().getTree();
+        TreeSet<String> received = new TreeSet<>();
+        int roots = 0;
+        for (AdvancementNode node : tree.roots()) {
+            roots++;
+        }
+        for (AdvancementNode node : tree.nodes()) {
+            if (node.holder().id().getNamespace().equals(Verity.MOD_ID)) {
+                boolean hasDisplay = node.holder().value().display().isPresent();
+                received.add(node.holder().id() + (node.holder().value().isRoot() ? " [root]" : "")
+                        + (hasDisplay ? " [display]" : " [NO-DISPLAY]"));
+            }
+        }
+        Verity.LOGGER.info("[Verity Advancements] Client tree: {} roots, {} verity nodes: {}", roots,
+                received.size(), received);
+    }
+
     private static void runVoiceSelfTest() {
         if (!VerityConfig.DEV_MODE.get()) {
             return;

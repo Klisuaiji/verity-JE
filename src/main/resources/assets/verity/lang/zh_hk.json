@@ -1,4 +1,6 @@
 {
+  "advancements.verity.badday.description": "Verity 今天看起來怪怪的。",
+  "advancements.verity.badday.title": "不太對勁的一天",
   "advancements.verity.badkarma.description": "把 Verity 惹毛。",
   "advancements.verity.badkarma.title": "我也有感情",
   "advancements.verity.favoritesong.description": "讓 Verity 播放他最愛的歌。",
@@ -13,6 +15,8 @@
   "advancements.verity.root.title": "你好，我是 Verity",
   "advancements.verity.talk.description": "做個自我介紹。",
   "advancements.verity.talk.title": "與 Verity 對話",
+  "advancements.verity.threedays.description": "他這話是什麼意思？",
+  "advancements.verity.threedays.title": "三天後有什麼要來了",
   "advancements.verity.village.description": "向 Verity 詢問最近的村莊。",
   "advancements.verity.village.title": "別往東走",
   "category.verity.keys": "Verity 模組",
@@ -173,7 +177,6 @@
   "verity.enum.sttprovider.whisper": "Whisper（離線）",
   "verity.enum.ttslanguage.chinese": "中文（普通話）",
   "verity.enum.ttslanguage.english": "英語",
-  "verity.enum.ttslanguage.german": "德語",
   "verity.enum.ttsprovider.cartesia": "Cartesia",
   "verity.enum.ttsprovider.groq": "Groq",
   "verity.enum.ttsprovider.kokoro": "Kokoro",
