@@ -11,7 +11,7 @@ All notable changes to this port. Commit hashes refer to this repository; issues
 
 ### Fixed
 
-- **Verity's body texture was washed out.** All sixteen `textures/entity/<variant>.png` files had lost their colour (HLS lightness 0.92, saturation 1.0 — a near-white cream) while the matching `textures/item/<variant>.png` and `preview.png` still held the intended 57° yellow at lightness 0.51. Alpha masks were byte-identical, so the entity textures now reuse the item colours and Verity is yellow again. (`6d43f6b`)
+- **Verity's body texture was washed out.** All sixteen `textures/entity/<variant>.png` files had lost their colour (HLS lightness 0.92, saturation 1.0 — a near-white cream) while the matching `textures/item/<variant>.png` and `preview.png` still held the intended 57° yellow at lightness 0.51. Alpha masks were byte-identical, so the entity textures now reuse the item colours and Verity is yellow again.
 - **The advancement tab rendered empty** ("这里好像什么都没有……"). All ten files still used the 1.20.1 item form `{"item": ...}`, but 1.21 parses `DisplayInfo` with the item stack codec, which requires `{"id": ...}`. Every `display` failed to decode, so the server logged ten advancements while the client received only four display-less progress entries and had nothing to build a tab from. Icons now use `id`; titles and descriptions use `advancements.verity.<name>.title/.description` rather than hard-coded English, and `badday` / `threedays` got their missing keys in all four languages. (`7e8d276`)
 - Local speech: sherpa builder setters resolved on the `Builder`, transcript sanitising and STT multipart fields restored. (`35716af`)
 - The `give_item` tool call in the default system prompt now resolves instead of naming a tool that does not exist. (`cb09745`)
@@ -21,7 +21,7 @@ All notable changes to this port. Commit hashes refer to this repository; issues
 
 ### Changed
 
-- **The offline voice model moved out of the jar.** `en_US-ryan-medium` is fetched once (≈65 MB) into `verity/voice/piper.zip` on first use, unpacked next to it and reused; until it arrives Verity is silent, and a failed fetch retries on the next launch. `-Dverity.voicePackUrl=` points the download at a mirror. This drops the jar from 304 MB to 184 MB. (`6d43f6b`)
+- **The offline voice model moved out of the jar.** `en_US-ryan-medium` is fetched once (≈65 MB) into `verity/voice/piper.zip` on first use, unpacked next to it and reused; until it arrives Verity is silent, and a failed fetch retries on the next launch. `-Dverity.voicePackUrl=` points the download at a mirror. This drops the jar from 304 MB to 184 MB.
 - **The bundled Chinese voice is gone.** `zh_CN-huayan-medium` (56 MB, 16 kHz, noticeably muffled) is no longer shipped; Chinese replies need a cloud voice. `TTS Language` keeps `Chinese` because it is still the locale for Groq / Cartesia — the offline voice simply speaks English.
 - **German removed from `TTS Language`.** It was never backed by a bundled local voice, so the option only selected a locale for the cloud providers. Remaining values are English and Chinese; a config still set to `German` falls back to the default instead of failing. (`7e8d276`)
 
